@@ -1,17 +1,29 @@
-# Latihan Kuis Transport Layer
+# SisjarKom · Latihan Kuis & Modul
 
-Web latihan soal (E13 Transport Layer — 47 soal, Transport Layer: TCP — 60 soal) dengan kunci jawaban,
-progress tersimpan di browser (localStorage). Static site, tanpa dependency.
+Web latihan soal dengan kunci jawaban dan pembaca modul PDF. Progres tersimpan di browser (localStorage).
+Static site, tanpa dependency saat deploy.
+
+## Fitur
+Tema terang/gelap (ikut setelan sistem, bisa diganti manual), progres per browser (localStorage), sinkron antar tab, pembaca modul PDF.
 
 ## Struktur
 ```
-public/index.html   <- hasil build, ini yang di-deploy Vercel
-src/template.html   <- tampilan (HTML/CSS/JS)
-src/data.py         <- soal, opsi, kunci jawaban
-src/imgs.json       <- gambar soal (base64)
-build.py            <- gabungkan src/ -> public/index.html
-vercel.json         <- config Vercel (serve folder public/)
+public/index.html          <- hasil build, ini yang di-deploy Vercel
+public/modul/*.pdf         <- file modul (PDF) yang bisa dibaca di menu "Modul"
+public/vendor/pdfjs/       <- pdf.js (pembaca PDF, sudah dibundel, tanpa CDN)
+src/template.html          <- tampilan (HTML/CSS/JS)
+src/data.py                <- soal, opsi, kunci jawaban
+src/imgs.json              <- gambar soal (base64, kunci = id kuis + nomor soal)
+build.py                   <- gabungkan src/ -> public/index.html (daftar kuis & modul diatur di sini)
+vercel.json                <- config Vercel (serve folder public/)
 ```
+
+## Isi
+- Computer Networking Introduction (Part 1): 18 soal
+- Computer Networking Introduction (Part 2): 28 soal
+- [E13] Transport Layer: 47 soal
+- Transport Layer: TCP: 60 soal
+- Modul: Chapter 1 (slide Kurose & Ross v9.0, 302 halaman): baca, cari kata, zoom, layar penuh, unduh
 
 ## Deploy pertama kali (Vercel)
 1. Buat repo kosong di GitHub, lalu dari folder ini:
@@ -31,6 +43,12 @@ git add -A && git commit -m "update soal" && git push
 ```
 Vercel otomatis deploy ulang setiap push ke `main` (hasil ada di link yang sama).
 
+**Tambah modul PDF baru:** taruh file di `public/modul/`, tambahkan satu entri di daftar `MODULES` dalam `build.py`
+(`id`, `title`, `desc`, `file`, `pages`, dan `quiz`/`quiz2` kalau ingin ada tombol ke kuis terkait), lalu `python3 build.py` dan push.
+
+**Tambah kuis baru:** buat list soal di `src/data.py` (helper `S/M/T/MA/O/E`), tambahkan entri di `D` pada `build.py`,
+dan simpan gambar soalnya di `src/imgs.json` dengan kunci `<id kuis><nomor soal>` (mis. `net11`, `net112`).
+
 **Edit cepat langsung di `public/index.html`:** boleh, tapi perubahan itu akan ditimpa
 kalau nanti menjalankan `build.py`, jadi lebih baik ubah di `src/`.
 
@@ -45,3 +63,8 @@ npm i -g vercel
 vercel        # preview
 vercel --prod # production
 ```
+
+## Catatan progres pengguna
+Progres disimpan di `localStorage` browser masing-masing pengunjung (kunci `sjk-state`, `sjk-mod`, `sjk-theme`).
+Tidak ada server/database, jadi tombol "Reset progres saya" hanya menghapus data di browser orang yang menekannya.
+Kalau isi soal sebuah kuis diubah (soal ditambah/diubah), progres lama kuis itu otomatis direset agar tidak tercampur.
