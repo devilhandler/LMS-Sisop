@@ -21,6 +21,7 @@ vercel.json                <- config Vercel (serve folder public/)
 ## Isi
 - Computer Networking Introduction (Part 1): 18 soal
 - Computer Networking Introduction (Part 2): 28 soal
+- Application Layer (Part 2): 26 soal (DNS, video streaming & CDN, P2P, socket programming); modul Chapter 2 (476 slide). Part 1 menyusul.
 - [E13] Transport Layer: 47 soal
 - Transport Layer: TCP: 60 soal
 - Modul: Chapter 1 (slide Kurose & Ross v9.0, 302 halaman): baca, cari kata, zoom, layar penuh, unduh

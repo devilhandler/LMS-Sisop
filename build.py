@@ -19,6 +19,11 @@ D = {
                  nav="Kuis Networking 2", navSub="Computer Networking Part 2", tab="Networking P2",
                  module="ch1",
                  sections=[[k, v] for k, v in NET2_SECTIONS.items()], questions=NET2),
+    "app2": dict(title="Application Layer (Part 2)",
+                 subtitle="DNS, video streaming & CDN, P2P (BitTorrent), socket programming (UDP & TCP)",
+                 nav="Kuis Application Layer 2", navSub="Application Layer Part 2", tab="Application P2",
+                 module="ch2",
+                 sections=[[k, v] for k, v in APP2_SECTIONS.items()], questions=APP2),
     "e13": dict(title="[E13] Transport Layer",
                 subtitle="Multiplexing, UDP, Reliable Data Transfer, Go-Back-N & Selective Repeat",
                 nav="Kuis E13", navSub="Transport Layer", tab="Kuis E13",
@@ -33,7 +38,10 @@ D = {
 MODULES = [
     dict(id="ch1", title="Chapter 1 · Computer Networks and the Internet",
          desc="Slide Kurose & Ross (v9.0): Internet, network edge, access networks, network core, delay/loss/throughput, protocol layers, security.",
-         file="modul/Chapter_1_v9.0.pdf", pages=302, quiz="net1", quiz2="net2"),
+         file="modul/Chapter_1_v9.0.pdf", pages=302, quizzes=[["net1", "Kuis Part 1"], ["net2", "Kuis Part 2"]]),
+    dict(id="ch2", title="Chapter 2 · Application Layer",
+         desc="Slide Kurose & Ross (v9.0): Web & HTTP, email, DNS, P2P, video streaming & CDN, socket programming. Kuis Part 1 menyusul.",
+         file="modul/Chapter_2_v9.0.pdf", pages=476, quizzes=[["app2", "Kuis Part 2"]]),
 ]
 
 imgs = json.loads((ROOT / "src/imgs.json").read_text())

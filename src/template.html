@@ -511,7 +511,7 @@ function home(){
   <div class="home-grid">${QZ.map(quizCard).join("")}</div>
   <div class="sec-head"><h3>Modul</h3><span>${MODULES.length} modul</span></div>
   <div class="home-grid">` + MODULES.map(m=>`<div class="card quiz-card"><div class="hd"><div class="ic v">${ICON.book}</div><div class="status mod"><i></i>${m.pages} slide · PDF</div></div><h3>${esc(m.title)}</h3><div class="muted grow" style="font-size:13.5px">${esc(m.desc)}</div>
-      <div class="row" style="margin-top:14px"><button class="btn primary" onclick="go('modul:${m.id}')">${modState(m.id).page>1?"Lanjut baca (hal. "+modState(m.id).page+")":"Baca Modul"}</button>${m.quiz?`<button class="btn" onclick="go('quiz:${m.quiz}')">Kuis Part 1</button>`:""}${m.quiz2?`<button class="btn" onclick="go('quiz:${m.quiz2}')">Kuis Part 2</button>`:""}</div></div>`).join("") + `</div>
+      <div class="row" style="margin-top:14px"><button class="btn primary" onclick="go('modul:${m.id}')">${modState(m.id).page>1?"Lanjut baca (hal. "+modState(m.id).page+")":"Baca Modul"}</button>${(m.quizzes||[]).map(q=>`<button class="btn" onclick="go('quiz:${q[0]}')">${q[1]}</button>`).join("")}</div></div>`).join("") + `</div>
   <div class="sec-head"><h3>Cara Pakai</h3></div>
   <div class="card"><div class="howto">
     <div><i>1</i><span><b>Mode cek langsung</b> (panel kanan) menampilkan benar/salah begitu kamu menekan Cek Jawaban.</span></div>
@@ -746,11 +746,11 @@ function modul(id, pg){
   if(!m){
     view.innerHTML = `<div class="top"><div><span class="eyebrow">Belajar</span><h1>Modul Perkuliahan</h1></div></div>
     <div class="home-grid">` + MODULES.map(m=>`<div class="card quiz-card"><div class="hd"><div class="ic v">${ICON.book}</div><div class="status mod"><i></i>${m.pages} slide · PDF</div></div><h3>${esc(m.title)}</h3><div class="muted" style="font-size:13.5px">${esc(m.desc)}</div>
-      <div class="row" style="margin-top:16px"><button class="btn primary" onclick="go('modul:${m.id}')">${modState(m.id).page>1?"Lanjut baca (hal. "+modState(m.id).page+")":"Baca Modul"}</button><a class="btn" href="${m.file}" download>Unduh PDF</a>${m.quiz?`<button class="btn" onclick="go('quiz:${m.quiz}')">Kuis Part 1</button>`:""}${m.quiz2?`<button class="btn" onclick="go('quiz:${m.quiz2}')">Kuis Part 2</button>`:""}</div></div>`).join("") + `</div>`;
+      <div class="row" style="margin-top:16px"><button class="btn primary" onclick="go('modul:${m.id}')">${modState(m.id).page>1?"Lanjut baca (hal. "+modState(m.id).page+")":"Baca Modul"}</button><a class="btn" href="${m.file}" download>Unduh PDF</a>${(m.quizzes||[]).map(q=>`<button class="btn" onclick="go('quiz:${q[0]}')">${q[1]}</button>`).join("")}</div></div>`).join("") + `</div>`;
     animClass("modul", null); return;
   }
   const ms = modState(id);
-  view.innerHTML = `<div class="top"><div><span class="eyebrow">Modul · ${m.pages} slide</span><h1>${esc(m.title)}</h1></div><div class="row"><button class="btn" onclick="go('modul')">← Daftar Modul</button>${m.quiz?`<button class="btn" onclick="go('quiz:${m.quiz}')">Kuis Latihan</button>`:""}</div></div>
+  view.innerHTML = `<div class="top"><div><span class="eyebrow">Modul · ${m.pages} slide</span><h1>${esc(m.title)}</h1></div><div class="row"><button class="btn" onclick="go('modul')">← Daftar Modul</button>${(m.quizzes||[]).map(q=>`<button class="btn" onclick="go('quiz:${q[0]}')">${q[1]}</button>`).join("")}</div></div>
   <div class="card reader" id="reader">
     <div class="rbar">
       <button class="btn" id="rPrev" title="Sebelumnya (←)">←</button>
