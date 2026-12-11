@@ -65,6 +65,7 @@ a{color:var(--blue)}
 .nav-item{display:flex;align-items:center;gap:11px;width:100%;border:0;background:none;padding:9px 12px;border-radius:10px;color:var(--ink-2);font-weight:600;font-size:14px;text-align:left;position:relative}
 .nav-item svg{width:19px;height:19px;flex:0 0 19px;stroke:var(--muted)}
 .nav-item:hover{background:var(--surface-3)}
+a.nav-item{text-decoration:none}
 .nav-item.active{background:var(--blue-soft);color:var(--blue)}
 .nav-item.active::before{content:"";position:absolute;left:-14px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--blue)}
 .nav-item.active svg{stroke:var(--blue)}
@@ -501,6 +502,8 @@ html[data-style="glass"] .menu-btn{display:none}
     <h6>Belajar</h6>
     <button class="nav-item" data-go="modul"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16M8 7h8M8 11h6"/></svg>Modul<span class="cnt" id="modCnt"></span></button>
     <button class="nav-item" data-go="key"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Kunci Jawaban</button>
+    <h6>Tautan</h6>
+    <a class="nav-item" href="https://portal.its.ac.id" target="_blank" rel="noopener noreferrer" id="portalLink"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="M7 10.5v4.5c0 1.4 2.2 3 5 3s5-1.6 5-3v-4.5"/></svg><span>myITS Portal</span><svg style="margin-left:auto;width:14px;flex-basis:14px;height:14px" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
     <h6>Pengaturan</h6>
     <button class="nav-item" id="styleNav"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 3.5s6 6.2 6 10.5a6 6 0 0 1-12 0C6 9.7 12 3.5 12 3.5z"/><path d="M9.2 14.2a3 3 0 0 0 2 2.6" stroke-linecap="round"/></svg><span id="styleLbl">Tampilan Liquid Glass</span></button>
     <button class="nav-item" id="themeNav"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none" opacity=".35"/></svg><span id="themeLbl">Mode gelap</span></button>
