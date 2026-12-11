@@ -49,6 +49,11 @@ t = (ROOT / "src/template.html").read_text()
 t = (t.replace("__DATA__", json.dumps(D, ensure_ascii=False))
       .replace("__IMGS__", json.dumps(imgs))
       .replace("__MODULES__", json.dumps(MODULES, ensure_ascii=False)))
+import hashlib, shutil
+glass_src = ROOT / "src/glass.js"
+gv = hashlib.md5(glass_src.read_bytes()).hexdigest()[:8]
+shutil.copyfile(glass_src, ROOT / "public/glass.js")       # mesin Liquid Glass (dimuat hanya saat modenya dipakai)
+t = t.replace("__GLASSV__", gv)
 out = ROOT / "public/index.html"
 out.write_text(t)
 print(f"OK -> {out} ({len(t)//1024} KB) | " + ", ".join(f"{k}={len(v['questions'])} soal" for k, v in D.items()))

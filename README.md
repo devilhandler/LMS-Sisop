@@ -5,6 +5,8 @@ Static site, tanpa dependency saat deploy.
 
 ## Fitur
 Tema terang/gelap (ikut setelan sistem, bisa diganti manual), progres per browser (localStorage), sinkron antar tab, pembaca modul PDF.
+- **Dua tampilan**: Klasik dan Liquid Glass (efek kaca WebGL2). Ganti lewat tombol tetesan di topbar atau menu Pengaturan; pilihan tersimpan di browser (`sjk-style`). `src/glass.js` dimuat hanya saat mode glass aktif; tanpa WebGL2 otomatis memakai kaca CSS (lite).
+- Hak cipta: © 2026 Simon (footer dan sidebar).
 
 ## Struktur
 ```
