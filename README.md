@@ -1,4 +1,4 @@
-# SisjarKom · Latihan Kuis & Modul
+# Let Me See: Sisop · Latihan Kuis & Modul
 
 Web latihan soal dengan kunci jawaban dan pembaca modul PDF. Progres tersimpan di browser (localStorage).
 Static site, tanpa dependency saat deploy.

@@ -1,4 +1,4 @@
-/*  SisJarKom · mesin "Liquid Glass" (WebGL2)
+/*  Let Me See: Sisop · mesin "Liquid Glass" (WebGL2)
  *  Dimuat hanya saat pengguna memilih tampilan Liquid Glass. Mode klasik tidak memuat file ini.
  *
  *  Cara kerja: wallpaper + motif jaringan dirender ke tekstur; setiap elemen DOM yang cocok dengan
