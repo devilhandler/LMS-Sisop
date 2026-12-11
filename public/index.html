@@ -987,7 +987,7 @@ document.getElementById("navQuiz").innerHTML = QZ.map(k=>`<button class="nav-ite
 document.querySelectorAll(".nav-item[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
 document.getElementById("resetAll").onclick=()=>{ if(confirm("Hapus semua progres latihan dan posisi baca modul di browser ini?\n(Progres orang lain tidak terpengaruh, karena disimpan di perangkat masing-masing.)")){ S={}; save(); for(const k in modStore) delete modStore[k]; modSave(); lastView=""; go("home"); } };
 function toggleSide(){ document.getElementById("side").classList.toggle("open"); }
-function setCrumbs(parts){ document.getElementById("crumbs").innerHTML = parts.map((p,i)=> i===parts.length-1 ? `<b>${esc(p)}</b>` : `<span>${esc(p)}</span><span class="sep">/</span>`).join(""); document.title = parts[parts.length-1] + " · SisJarKom"; }
+function setCrumbs(parts){ document.getElementById("crumbs").innerHTML = parts.map((p,i)=> i===parts.length-1 ? `<b>${esc(p)}</b>` : `<span>${esc(p)}</span><span class="sep">/</span>`).join(""); document.title = parts[parts.length-1] + " · Let Me See: Sisop"; }
 /* ---------- THEME ---------- */
 function curTheme(){ return document.documentElement.getAttribute("data-theme")==="dark" ? "dark" : "light"; }
 function setTheme(th){ document.documentElement.setAttribute("data-theme", th); try{ localStorage.setItem("sjk-theme", th); }catch(e){} syncThemeUi(); }
