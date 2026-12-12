@@ -382,6 +382,60 @@ select.filled{border-color:#9cc9f5;background:#f6fbff}
   .topbar .chip{display:none}
 }
 
+
+/* ---------- SIDEBAR COLLAPSIBLE ---------- */
+.collapse-btn{display:grid}
+html.side-collapsed .side{display:none}
+html.side-collapsed .collapse-btn{color:var(--blue);border-color:var(--blue-ring)}
+@media (max-width:860px){ .collapse-btn{display:none!important} html.side-collapsed .side{display:flex} }
+/* ---------- MODUL DI SAMPING (dock) ---------- */
+:root{--dockw:0px}
+.dock{position:fixed;top:0;right:0;bottom:0;width:var(--dw,480px);z-index:35;display:none;flex-direction:column;background:var(--surface);border-left:1px solid var(--line);box-shadow:var(--shadow-lg)}
+html.dock-open:not(.dock-off) .dock{display:flex}
+html.dock-open:not(.dock-off) .app{padding-right:var(--dw,480px)}
+html.dock-open:not(.dock-off) .quiz{grid-template-columns:1fr}
+html.dock-open:not(.dock-off) .panel{position:static}
+.dock .dk-h{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.dock .dk-h select{flex:1;min-width:0;border:1px solid var(--line-2);background:var(--surface-3);color:var(--ink);border-radius:10px;padding:7px 10px;font:600 13px inherit;font-family:inherit}
+.dock .dk-bar{display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.dock .dk-bar .btn{padding:6px 11px;font-size:13px}
+.dock .dk-bar input[type=number]{width:58px;border:1px solid var(--line-2);background:var(--surface-3);color:var(--ink);border-radius:8px;padding:5px 6px;font:600 13px inherit;font-family:inherit}
+.dock .dk-bar .pg{font-size:12.5px;color:var(--muted);font-weight:600}
+.dock .dk-bar input[type=range]{flex:1;min-width:70px}
+.dock .dk-q{flex:1;min-width:90px;border:1px solid var(--line-2);background:var(--surface-3);color:var(--ink);border-radius:8px;padding:6px 9px;font:13px inherit;font-family:inherit}
+.dock .dk-res{max-height:150px;overflow:auto;border-bottom:1px solid var(--line);display:none}
+.dock .dk-res .it{padding:7px 14px;font-size:12.5px;cursor:pointer;border-bottom:1px solid var(--line);color:var(--ink-2)}
+.dock .dk-res .it:hover{background:var(--surface-3)}
+.dock .dk-res .it b{margin-right:8px;color:var(--blue)}
+.dock .dk-res mark{background:var(--amber-soft);color:inherit;border-radius:3px}
+.dock .dk-view{flex:1;overflow:auto;padding:10px;text-align:center;background:var(--surface-3)}
+.dock .dk-view canvas{display:inline-block;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.2);border-radius:4px;max-width:none}
+.dock .dk-view .ld{padding:70px 0;color:var(--muted)}
+.dock .dk-split{display:inline-flex;gap:0}
+.dock .dk-split .btn{padding:6px 9px;font-size:12px;border-radius:0}
+.dock .dk-split .btn:first-child{border-radius:10px 0 0 10px}
+.dock .dk-split .btn:last-child{border-radius:0 10px 10px 0}
+.dock .dk-split .btn+.btn{margin-left:-1px}
+.dock .dk-grip{position:absolute;left:-8px;top:0;bottom:0;width:16px;cursor:col-resize;z-index:2;touch-action:none}
+.dock .dk-grip::after{content:"";position:absolute;left:6px;top:50%;height:64px;width:4px;margin-top:-32px;border-radius:4px;background:var(--line-2);transition:background .15s,height .15s}
+.dock .dk-grip:active::after{height:90px;margin-top:-45px;background:var(--blue)}
+.dock .dk-grip:hover::after{background:var(--blue)}
+html.dock-open:not(.dock-off) #saveChip{display:none}
+.dock-btn-on{color:var(--blue)!important;border-color:var(--blue-ring)!important}
+html.dock-off #dockBtn{display:none}
+@media (max-width:1150px){
+  html.dock-open:not(.dock-off) .app{padding-right:0}
+  .dock{width:min(100vw,var(--dw,480px))}
+  .dock .dk-grip{display:none}
+}
+@media (max-width:640px){ .dock{width:100vw} }
+html[data-style="glass"] .dock{top:14px;bottom:14px;right:14px;border-radius:28px;background:var(--gfill);border:1px solid var(--line);backdrop-filter:blur(26px) saturate(1.35);-webkit-backdrop-filter:blur(26px) saturate(1.35);box-shadow:inset 0 1px 0 var(--grim),var(--shadow-lg);overflow:hidden}
+html[data-style="glass"].dock-open:not(.dock-off) .app{padding-right:calc(var(--dw,480px) + 14px)}
+html[data-style="glass"] .dock .dk-view{background:transparent}
+html[data-style="glass"] .dock .dk-h select,html[data-style="glass"] .dock .dk-bar input,html[data-style="glass"] .dock .dk-q{background:var(--surface-3)}
+@media (max-width:1150px){ html[data-style="glass"].dock-open:not(.dock-off) .app{padding-right:14px} html[data-style="glass"] .dock{left:auto} }
+@media (max-width:640px){ html[data-style="glass"] .dock{left:8px;right:8px;top:8px;bottom:8px;width:auto} }
+
 /* ================= TAMPILAN LIQUID GLASS (opsional; aktif lewat html[data-style="glass"]) =================
    Elemen yang digambar shader (src/glass.js) diberi class .gx -> background CSS-nya dimatikan.
    Elemen lain (dan semua elemen bila WebGL2 tidak ada) memakai kaca "frosted" CSS di bawah ini. */
@@ -514,10 +568,12 @@ html[data-style="glass"] .menu-btn{display:none}
   <div class="scrim" onclick="toggleSide()"></div>
   <div class="col">
     <header class="topbar">
+      <button class="icon-btn collapse-btn" id="collapseBtn" aria-label="Sembunyikan / tampilkan sidebar" title="Sembunyikan / tampilkan sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9.5 4v16"/></svg></button>
       <button class="icon-btn menu-btn" onclick="toggleSide()" aria-label="Buka menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <nav class="crumbs" id="crumbs"></nav>
       <div class="sp"></div>
       <span class="chip" id="saveChip"><i></i>Tersimpan otomatis</span>
+      <button class="icon-btn" id="dockBtn" aria-label="Buka modul di samping" title="Modul di samping kanan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M14.5 4v16"/></svg></button>
       <button class="icon-btn" id="styleBtn" aria-label="Ganti tampilan klasik / Liquid Glass" title="Tampilan: klasik / Liquid Glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5s6 6.2 6 10.5a6 6 0 0 1-12 0C6 9.7 12 3.5 12 3.5z"/><path class="hl" d="M9 14a3 3 0 0 0 1.4 2.5"/></svg></button>
       <button class="icon-btn theme-btn" id="themeBtn" aria-label="Ganti tema" title="Ganti tema terang/gelap">
         <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -698,7 +754,7 @@ function quiz(qz){
   }
   const n = D.questions.length;
   const canCheck = s.instant && !checked && !s.done;
-  view.innerHTML = `<div class="top"><div><span class="eyebrow">Kuis Latihan · ${D.questions.length} soal</span><h1>${esc(D.title)}</h1></div><div class="row">${D.module?`<button class="btn" onclick="go('modul:${D.module}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16"/></svg>Baca Modul</button>`:""}</div></div>
+  view.innerHTML = `<div class="top"><div><span class="eyebrow">Kuis Latihan · ${D.questions.length} soal</span><h1>${esc(D.title)}</h1></div><div class="row">${D.module?`<button class="btn" onclick="go('modul:${D.module}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16"/></svg>Baca Modul</button><button class="btn dock-trigger" onclick="dockToggle('${D.module}')" title="Buka modul di samping kanan">Modul di samping</button>`:""}</div></div>
   <div class="quiz"><div>
    <div class="card">
     <div class="qhead"><div><div class="crumb">Section ${sec.idx} of ${sec.total} · ${esc(sec.name)}</div>
@@ -971,6 +1027,7 @@ function route(r){
   document.querySelectorAll(".nav-item[data-go]").forEach(b=>{
     const g=b.dataset.go; b.classList.toggle("active", g===r || (p==="quiz"&&g==="quiz:"+a) || (p==="result"&&g==="quiz:"+a) || (p==="key"&&g==="key") || (p==="modul"&&g==="modul"));
   });
+  document.documentElement.classList.toggle("dock-off", p==="modul");
   if(p==="quiz" && DATA[a]) quiz(a);
   else if(p==="result" && DATA[a]) result(a);
   else if(p==="key") key(a);
@@ -996,6 +1053,131 @@ document.getElementById("themeBtn").onclick = ()=>setTheme(curTheme()==="dark"?"
 document.getElementById("themeNav").onclick = ()=>setTheme(curTheme()==="dark"?"light":"dark");
 try{ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e=>{ let saved=null; try{ saved=localStorage.getItem("sjk-theme"); }catch(_){} if(!saved){ document.documentElement.setAttribute("data-theme", e.matches?"dark":"light"); syncThemeUi(); } }); }catch(e){}
 syncThemeUi();
+
+/* ---------- MODUL DI SAMPING (dock): baca modul sambil mengerjakan soal ---------- */
+const dockSt = Object.assign({open:false, w:480, id:null, zoom:1}, store.get("sjk-dock", {}));
+let DK = null, dkEl = null, dkTok = 0;
+const dkSave = ()=>store.set("sjk-dock", {open:dockSt.open, w:dockSt.w, id:dockSt.id, zoom:dockSt.zoom});
+function dockBuild(){
+  if(dkEl) return dkEl;
+  dkEl = document.createElement("aside"); dkEl.className = "dock"; dkEl.id = "dock"; dkEl.setAttribute("aria-label","Modul di samping");
+  dkEl.innerHTML = `<div class="dk-grip" id="dkGrip" title="Geser untuk mengubah lebar"></div>
+  <div class="dk-h"><select id="dkSel" aria-label="Pilih modul">${MODULES.map(m=>`<option value="${m.id}">${esc(m.title)}</option>`).join("")}</select><span class="dk-split" role="group" aria-label="Pembagian layar"><button class="btn" data-p="30" title="Modul 30% layar">30</button><button class="btn" data-p="50" title="Bagi 50 : 50">50</button><button class="btn" data-p="70" title="Modul 70% layar">70</button></span><button class="btn" id="dkFull" title="Buka di halaman penuh">↗</button><button class="btn" id="dkClose" title="Tutup panel">✕</button></div>
+  <div class="dk-bar"><button class="btn" id="dkPrev">←</button><input type="number" id="dkNum" min="1" value="1"><span class="pg" id="dkTot">/ 1</span><button class="btn" id="dkNext">→</button><input type="range" id="dkRange" min="1" max="1" value="1"><button class="btn" id="dkZm" title="Perkecil">−</button><span class="pg" id="dkZv">100%</span><button class="btn" id="dkZp" title="Perbesar">+</button><input class="dk-q" id="dkQ" placeholder="Cari kata…"></div>
+  <div class="dk-res" id="dkRes"></div>
+  <div class="dk-view" id="dkView"><div class="ld"><i style="display:inline-block;width:26px;height:26px;border:3px solid var(--blue-ring);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite"></i><br>Memuat modul…</div></div>`;
+  document.body.appendChild(dkEl);
+  const $ = i=>document.getElementById(i);
+  $("dkSel").onchange = e=>dockLoad(e.target.value);
+  $("dkClose").onclick = ()=>dockClose();
+  dkEl.querySelectorAll(".dk-split .btn").forEach(b=>b.onclick=()=>dockShare(+b.dataset.p/100));
+  $("dkGrip").ondblclick = ()=>dockShare(.5);
+  $("dkFull").onclick = ()=>{ const id = dockSt.id, pg = DK ? DK.page : 1; dockClose(); go("modul:"+id+":"+pg); };
+  $("dkPrev").onclick = ()=>dkGo(DK.page-1); $("dkNext").onclick = ()=>dkGo(DK.page+1);
+  $("dkNum").onchange = e=>dkGo(+e.target.value||1);
+  $("dkRange").oninput = e=>{ $("dkNum").value = e.target.value; }; $("dkRange").onchange = e=>dkGo(+e.target.value);
+  $("dkZm").onclick = ()=>dkZoom(-.25); $("dkZp").onclick = ()=>dkZoom(.25);
+  $("dkQ").onkeydown = e=>{ if(e.key==="Enter") dkSearch(e.target.value); };
+  $("dkRes").onclick = e=>{ const it = e.target.closest(".it[data-n]"); if(it){ dkGo(+it.dataset.n); } };
+  // geser lebar panel
+  const grip = $("dkGrip");
+  grip.onpointerdown = e=>{ e.preventDefault(); grip.setPointerCapture(e.pointerId); const mv = ev=>setDockW(window.innerWidth - ev.clientX - (document.documentElement.dataset.style==="glass"?14:0)); const up = ()=>{ grip.removeEventListener("pointermove",mv); grip.removeEventListener("pointerup",up); dkSave(); dkRedraw(); }; grip.addEventListener("pointermove",mv); grip.addEventListener("pointerup",up); };
+  window.addEventListener("resize", ()=>{ clearTimeout(dkEl._rz); dkEl._rz = setTimeout(dkRedraw, 200); });
+  return dkEl;
+}
+function setDockW(w){ dockSt.w = Math.max(320, Math.min(Math.round(window.innerWidth*.8), Math.round(w))); document.documentElement.style.setProperty("--dw", dockSt.w+"px"); }
+function dockHalf(){ dockShare(.5); }
+function dockShare(f){
+  const sideW = (document.documentElement.classList.contains("side-collapsed") || window.innerWidth<=860) ? 0 : 264, glass = document.documentElement.dataset.style==="glass" ? 28 : 0;
+  setDockW((window.innerWidth - sideW - glass)*f); dkSave(); dkRedraw();
+}
+function dockSync(){ const on = dockSt.open; document.documentElement.classList.toggle("dock-open", on); const b = document.getElementById("dockBtn"); if(b) b.classList.toggle("dock-btn-on", on); }
+function routeModule(){ const [p,a] = location.hash.slice(1).split(":"); return (p==="quiz"||p==="result") && DATA[a] && DATA[a].module ? DATA[a].module : null; }
+function dockOpen(id){
+  dockBuild(); setDockW(dockSt.w);
+  id = id || dockSt.id || MODULES[0].id; if(!MODULES.find(m=>m.id===id)) id = MODULES[0].id;
+  dockSt.open = true; dkSave(); dockSync(); dockLoad(id);
+}
+function dockClose(){ dockSt.open = false; dkSave(); dockSync(); if(DK){ DK.dead = true; try{ DK.task && DK.task.cancel(); }catch(e){} DK = null; } }
+function dockToggle(id){ if(dockSt.open && (!id || id===dockSt.id)) dockClose(); else dockOpen(id || routeModule()); }
+async function dockLoad(id){
+  const m = MODULES.find(x=>x.id===id); if(!m) return;
+  if(DK){ DK.dead = true; try{ DK.task && DK.task.cancel(); }catch(e){} }
+  dockSt.id = id; dkSave();
+  const ms = modState(id);
+  DK = {m, id, page: Math.max(1, Math.min(m.pages, ms.page||1)), n: m.pages, doc: null, task: null, dead: false, token: 0, zoom: dockSt.zoom};
+  const $ = i=>document.getElementById(i); $("dkSel").value = id; $("dkRes").style.display = "none"; $("dkQ").value = "";
+  $("dkTot").textContent = "/ "+m.pages; $("dkRange").max = m.pages; $("dkNum").max = m.pages;
+  $("dkView").innerHTML = `<div class="ld">Memuat modul…</div>`;
+  const r = DK;
+  try{
+    if(!pdfLib){
+      pdfLib = await import("./vendor/pdfjs/pdf.min.mjs");
+      pdfLib.GlobalWorkerOptions.workerSrc = new URL("./vendor/pdfjs/pdf.worker.min.mjs", location.href).href;
+    }
+    if(!pdfCache[id]) pdfCache[id] = {doc: await pdfLib.getDocument({url: new URL(m.file, location.href).href, wasmUrl: new URL("./vendor/pdfjs/wasm/", location.href).href}).promise, texts: {}};
+    if(r.dead) return;
+    r.doc = pdfCache[id].doc; r.n = r.doc.numPages; dkDraw();
+  }catch(err){
+    console.warn("pdf.js (dock) gagal", err); if(r.dead) return;
+    $("dkView").innerHTML = `<iframe src="${m.file}#page=${r.page}" style="width:100%;height:100%;min-height:60vh;border:0;background:#fff;border-radius:6px"></iframe>`;
+  }
+}
+function dkGo(n){ if(!DK) return; n = Math.max(1, Math.min(DK.n, Math.round(n)||1)); if(n===DK.page && DK.drawn) return; DK.page = n; dkDraw(); document.getElementById("dkView").scrollTo({top:0}); }
+function dkZoom(d){ if(!DK) return; DK.zoom = dockSt.zoom = Math.max(.5, Math.min(3, Math.round((DK.zoom+d)*100)/100)); dkSave(); dkDraw(); }
+function dkRedraw(){ if(DK && DK.doc && dockSt.open) dkDraw(); }
+async function dkDraw(){
+  if(!DK || !DK.doc) return;
+  const r = DK, tok = ++r.token, $ = i=>document.getElementById(i);
+  const ms = modState(r.id); ms.page = r.page; modSave();
+  $("dkNum").value = r.page; $("dkRange").value = r.page; $("dkTot").textContent = "/ "+r.n; $("dkZv").textContent = Math.round(r.zoom*100)+"%";
+  $("dkPrev").disabled = r.page<=1; $("dkNext").disabled = r.page>=r.n;
+  const page = await r.doc.getPage(r.page); if(r.dead || tok!==r.token) return;
+  const host = $("dkView"), avail = Math.max(240, host.clientWidth - 20);
+  const base = page.getViewport({scale:1}), scale = (avail*r.zoom)/base.width, dpr = Math.min(2, window.devicePixelRatio||1);
+  const vp = page.getViewport({scale: scale*dpr});
+  const cv = document.createElement("canvas"); cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+  cv.style.width = Math.floor(vp.width/dpr)+"px"; cv.style.height = Math.floor(vp.height/dpr)+"px";
+  try{ r.task && r.task.cancel(); }catch(e){}
+  r.task = page.render({canvasContext: cv.getContext("2d"), viewport: vp});
+  try{ await r.task.promise; }catch(e){ return; }
+  if(r.dead || tok!==r.token) return;
+  cv.className = "fresh"; r.drawn = true; host.innerHTML = ""; host.appendChild(cv);
+  if(r.page < r.n) r.doc.getPage(r.page+1).catch(()=>{});
+}
+async function dkSearch(q){
+  q = (q||"").trim(); const box = document.getElementById("dkRes");
+  if(!q){ box.style.display = "none"; return; }
+  if(!DK || !DK.doc) return;
+  const r = DK, cache = pdfCache[r.id].texts, tok = r.sTok = (r.sTok||0)+1;
+  box.style.display = "block"; box.innerHTML = `<div class="it"><span>Mencari…</span></div>`;
+  const ql = q.toLowerCase(), hits = [];
+  for(let n=1;n<=r.n;n++){
+    if(r.dead || tok!==r.sTok) return;
+    if(cache[n]===undefined){ const pg = await r.doc.getPage(n), tc = await pg.getTextContent(); cache[n] = tc.items.map(i=>i.str).join(" ").replace(/\s+/g," "); }
+    const i = cache[n].toLowerCase().indexOf(ql);
+    if(i>=0) hits.push({n, s: cache[n].slice(Math.max(0,i-40), i+ql.length+70), i: Math.min(40,i), l: ql.length});
+    if(n%25===0) box.innerHTML = `<div class="it"><span>Mencari… halaman ${n}/${r.n} (${hits.length} ditemukan)</span></div>`;
+  }
+  if(r.dead || tok!==r.sTok) return;
+  box.innerHTML = hits.length ? hits.slice(0,60).map(h=>`<div class="it" data-n="${h.n}"><b>Hal. ${h.n}</b><span>${esc(h.s.slice(0,h.i))}<mark>${esc(h.s.slice(h.i,h.i+h.l))}</mark>${esc(h.s.slice(h.i+h.l))}</span></div>`).join("") : `<div class="it"><span>Tidak ditemukan.</span></div>`;
+}
+document.getElementById("dockBtn").onclick = ()=>dockToggle(null);
+setDockW(dockSt.w); if(dockSt.open) dockOpen(dockSt.id); else dockSync();
+
+/* ---------- sidebar: sembunyikan / tampilkan (fokus soal + modul 50:50) ---------- */
+const sideSt = Object.assign({collapsed:false, prevW:null}, store.get("sjk-side", {}));
+function sideApply(){ document.documentElement.classList.toggle("side-collapsed", !!sideSt.collapsed); }
+function sideToggle(){
+  sideSt.collapsed = !sideSt.collapsed; sideApply();
+  if(dockSt.open && window.innerWidth>860){
+    if(sideSt.collapsed){ sideSt.prevW = dockSt.w; dockHalf(); }           // sidebar disembunyikan -> soal & modul dibagi 50:50
+    else if(sideSt.prevW){ setDockW(sideSt.prevW); sideSt.prevW = null; dkSave(); dkRedraw(); }
+  }
+  store.set("sjk-side", sideSt);
+}
+document.getElementById("collapseBtn").onclick = sideToggle; sideApply();
+
 /* ---------- TAMPILAN: klasik / Liquid Glass ---------- */
 function curStyle(){ return document.documentElement.getAttribute("data-style")==="glass" ? "glass" : "classic"; }
 let glassLoad = null;
