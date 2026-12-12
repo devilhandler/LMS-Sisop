@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>(function(){try{var t=localStorage.getItem("sjk-theme");if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
-<script>(function(){try{var s=localStorage.getItem("sjk-style");document.documentElement.setAttribute("data-style",s==="glass"?"glass":"classic");}catch(e){document.documentElement.setAttribute("data-style","classic");}})();</script>
+<script>(function(){try{var d=document.documentElement;if(localStorage.getItem("sjk-anim")==="off")d.classList.add("no-anim");}catch(e){}})();</script>
 <meta name="author" content="Simon">
 <title>Let Me See: Sisop · Latihan Kuis &amp; Modul</title>
 <style>
@@ -243,7 +243,6 @@ select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px
 .key-side .figure{margin:0}
 .key-cap{text-align:center;font-size:12px;color:var(--muted);margin-top:8px;font-weight:600}
 .key-qs{min-width:0}
-html[data-style="glass"] .key-side{top:104px}
 html.dock-open:not(.dock-off) .key-group{grid-template-columns:1fr}
 html.dock-open:not(.dock-off) .key-side{position:static}
 @media (max-width:1000px){.key-group{grid-template-columns:1fr}.key-side{position:static}}
@@ -405,7 +404,6 @@ select.filled{border-color:#9cc9f5;background:#f6fbff}
   .side{transition:width .34s cubic-bezier(.2,.8,.2,1),flex-basis .34s cubic-bezier(.2,.8,.2,1),padding .34s cubic-bezier(.2,.8,.2,1),opacity .26s ease,border-width .34s,margin .34s}
   .side>*{min-width:236px}
   html.side-collapsed .side{width:0;flex-basis:0;padding-left:0;padding-right:0;opacity:0;overflow:hidden;border-right-width:0;pointer-events:none}
-  html[data-style="glass"].side-collapsed .side{margin-right:-14px;border-width:0}
 }
 html.side-collapsed .collapse-btn{color:var(--blue);border-color:var(--blue-ring)}
 @media (max-width:860px){ .collapse-btn{display:none!important} }
@@ -424,9 +422,6 @@ html.dock-open:not(.dock-off) .dock .dk-h{opacity:1;transform:none;transition-de
 html.dock-open:not(.dock-off) .dock .dk-bar{opacity:1;transform:none;transition-delay:.16s}
 html.dock-open:not(.dock-off) .dock .dk-bar+.dk-bar{transition-delay:.20s}
 html.dock-open:not(.dock-off) .dock .dk-view{opacity:1;transform:none;transition-delay:.24s}
-.dock .btn{transition:transform .14s ease,background .2s,border-color .2s}
-.dock .btn:active:not(:disabled){transform:scale(.9)}
-.dock .dk-split .btn.on{background:var(--blue-soft);color:var(--blue)}
 .spin{display:inline-block;width:26px;height:26px;border:3px solid var(--blue-ring);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;margin-bottom:8px}
 /* halaman: kerangka berkilau -> kanvas muncul halus */
 .dock .dk-pg:not(.ready){background:linear-gradient(100deg,#eef0f5 30%,#fafbfd 50%,#eef0f5 70%);background-size:220% 100%;animation:dkShim 1.5s linear infinite}
@@ -440,14 +435,8 @@ html.dock-open:not(.dock-off) .dock .dk-view{opacity:1;transform:none;transition
 @keyframes dkPulse{0%{box-shadow:0 0 0 0 rgba(255,170,0,.85);background:rgba(255,150,0,.85)}60%{box-shadow:0 0 0 9px rgba(255,170,0,0)}100%{background:rgba(255,190,0,.5)}}
 html.dock-open:not(.dock-off) .quiz{grid-template-columns:1fr}
 html.dock-open:not(.dock-off) .panel{position:static}
-.dock .dk-h{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.dock .dk-h select{flex:1;min-width:0;border:1px solid var(--line-2);background:var(--surface-3);color:var(--ink);border-radius:10px;padding:7px 10px;font:600 13px inherit;font-family:inherit}
-.dock .dk-bar{display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.dock .dk-bar .btn{padding:6px 11px;font-size:13px}
-.dock .dk-bar input[type=number]{width:58px;border:1px solid var(--line-2);background:var(--surface-3);color:var(--ink);border-radius:8px;padding:5px 6px;font:600 13px inherit;font-family:inherit}
 .dock .dk-bar .pg{font-size:12.5px;color:var(--muted);font-weight:600}
 .dock .dk-bar input[type=range]{flex:1;min-width:70px}
-.dock .dk-q{flex:1;min-width:90px;border:1px solid var(--line-2);background:var(--surface-3);color:var(--ink);border-radius:8px;padding:6px 9px;font:13px inherit;font-family:inherit}
 .dock .dk-res{max-height:150px;overflow:auto;border-bottom:1px solid var(--line);display:none}
 .dock .dk-res .it{padding:7px 14px;font-size:12.5px;cursor:pointer;border-bottom:1px solid var(--line);color:var(--ink-2)}
 .dock .dk-res .it:hover{background:var(--surface-3)}
@@ -458,24 +447,46 @@ html.dock-open:not(.dock-off) .panel{position:static}
 .dock .dk-pg{position:relative;margin:0 auto 12px;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.2);border-radius:4px;overflow:hidden;text-align:left}
 .dock .dk-pg canvas{display:block}
 .dock .dk-pg::before{content:attr(data-n);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:30px;font-weight:800;color:rgba(0,0,0,.08)}
-.dock .dk-sbar .dk-q{flex:1}
 .dock .dk-res .it.cur{background:var(--blue-soft)}
 .textLayer{position:absolute;inset:0;overflow:clip;line-height:1;text-align:initial;forced-color-adjust:none;transform-origin:0 0;z-index:1;width:100%;height:100%}
 .textLayer :is(span,br){color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0 0}
 .textLayer span.hl{background:rgba(255,190,0,.5);border-radius:2px;color:transparent}
 .textLayer ::selection{background:rgba(37,99,235,.35)}
 .dock .dk-view .ld{padding:70px 0;color:var(--muted)}
-.dock .dk-split{display:inline-flex;gap:0}
-.dock .dk-split .btn{padding:6px 9px;font-size:12px;border-radius:0}
-.dock .dk-split .btn:first-child{border-radius:10px 0 0 10px}
-.dock .dk-split .btn:last-child{border-radius:0 10px 10px 0}
-.dock .dk-split .btn+.btn{margin-left:-1px}
+
+/* ---- panel modul: header & toolbar ---- */
+.dock .dk-h{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 14px;border-bottom:1px solid var(--line);min-height:56px}
+.dk-sel-wrap{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:36px;padding:0 10px;border-radius:10px;background:var(--surface-3);color:var(--muted)}
+.dk-sel-wrap svg{width:16px;height:16px;flex:0 0 16px}
+.dk-sel-wrap select{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:600 13.5px inherit;font-family:inherit;outline:none;cursor:pointer;text-overflow:ellipsis}
+.dock .dk-split button{padding:7px 9px;font-size:12px}
+.dk-acts{display:flex;align-items:center;gap:2px}
+.dock .icon-btn{width:34px;height:34px;flex-basis:34px}
+.dock .icon-btn svg{width:17px;height:17px}
+.dock .icon-btn:disabled{opacity:.35;cursor:not-allowed;background:transparent}
+.dock .dk-bar{display:flex;align-items:center;gap:10px;padding:6px 10px;border-bottom:1px solid var(--line)}
+.dk-grp{display:flex;align-items:center;gap:2px}
+.dock .dk-bar input[type=number]{width:52px;height:30px;text-align:center;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);border-radius:8px;font:600 13px inherit;font-family:inherit;-moz-appearance:textfield}
+.dock .dk-bar input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+.dock .dk-bar .pg{font-size:12.5px;color:var(--muted);font-weight:600;padding:0 4px;white-space:nowrap}
+.dock .dk-zv{min-width:42px;text-align:center}
+.dock .dk-bar input[type=range]{flex:1;min-width:60px;accent-color:var(--blue)}
+.dk-search{flex:1;display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:8px;background:var(--surface-3);color:var(--muted)}
+.dk-search svg{width:15px;height:15px;flex:0 0 15px}
+.dk-search:focus-within{box-shadow:0 0 0 2px var(--blue-ring);background:var(--surface)}
+.dock .dk-q{flex:1;min-width:60px;border:0;background:transparent;color:var(--ink);font:13px inherit;font-family:inherit;outline:none}
+.dock.drive-mode .dk-local,.dock.drive-mode .dk-res{display:none!important}
+.dock .dk-if{position:absolute;inset:0}
+.dock .dk-if[hidden]{display:none}
+.dock .dk-if iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;opacity:0;transition:opacity .3s}
+.dock .dk-if.ready iframe{opacity:1}
+.dock .dk-if .ld{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:var(--muted);padding:0}
+.dock.drive-mode .dk-view{padding:0;overflow:hidden}
+@media (max-width:640px){ .dock .dk-split{display:none} }
 .dock .dk-grip{position:absolute;left:-8px;top:0;bottom:0;width:16px;cursor:col-resize;z-index:2;touch-action:none}
 .dock .dk-grip::after{content:"";position:absolute;left:6px;top:50%;height:64px;width:4px;margin-top:-32px;border-radius:4px;background:var(--line-2);transition:background .15s,height .15s}
 .dock .dk-grip:active::after{height:90px;margin-top:-45px;background:var(--blue)}
 .dock .dk-grip:hover::after{background:var(--blue)}
-html.dock-open:not(.dock-off) #saveChip{display:none}
-.dock-btn-on{color:var(--blue)!important;border-color:var(--blue-ring)!important}
 html.dock-off #dockBtn{display:none}
 @media (max-width:1150px){
   html.dock-open:not(.dock-off) .app{padding-right:0}
@@ -483,120 +494,56 @@ html.dock-off #dockBtn{display:none}
   .dock .dk-grip{display:none}
 }
 @media (max-width:640px){ .dock{width:100vw} }
-html[data-style="glass"] .dock{top:14px;bottom:14px;right:14px;border-radius:28px;background:var(--gfill);border:1px solid var(--line);backdrop-filter:blur(26px) saturate(1.35);-webkit-backdrop-filter:blur(26px) saturate(1.35);box-shadow:inset 0 1px 0 var(--grim),var(--shadow-lg);overflow:hidden}
-html[data-style="glass"].dock-open:not(.dock-off) .app{padding-right:calc(var(--dw,480px) + 14px)}
-html[data-style="glass"] .dock .dk-view{background:transparent}
-html[data-style="glass"] .dock .dk-h select,html[data-style="glass"] .dock .dk-bar input,html[data-style="glass"] .dock .dk-q{background:var(--surface-3)}
-@media (max-width:1150px){ html[data-style="glass"].dock-open:not(.dock-off) .app{padding-right:14px} html[data-style="glass"] .dock{left:auto} }
-@media (max-width:640px){ html[data-style="glass"] .dock{left:8px;right:8px;top:8px;bottom:8px;width:auto} }
 
-/* ================= TAMPILAN LIQUID GLASS (opsional; aktif lewat html[data-style="glass"]) =================
-   Elemen yang digambar shader (src/glass.js) diberi class .gx -> background CSS-nya dimatikan.
-   Elemen lain (dan semua elemen bila WebGL2 tidak ada) memakai kaca "frosted" CSS di bawah ini. */
-html[data-style="glass"][data-theme="dark"]{
-  --ink:#f6f8ff; --ink-2:rgba(236,241,255,.93); --muted:rgba(212,222,250,.80);
-  --line:rgba(255,255,255,.16); --line-2:rgba(255,255,255,.32);
-  --surface:rgba(255,255,255,.08); --surface-2:rgba(255,255,255,.06); --surface-3:rgba(255,255,255,.14);
-  --brand:#c7d7ff; --blue:#8fb9ff; --blue-d:#6aa3ff; --blue-soft:rgba(96,165,250,.22); --blue-ring:rgba(125,180,255,.5);
-  --green:#4ade80; --green-soft:rgba(34,197,94,.24); --green-line:rgba(74,222,128,.55); --green-ink:#d6fbe4;
-  --red:#ff8585; --red-soft:rgba(239,68,68,.26); --red-line:rgba(255,133,133,.55); --red-ink:#ffe4e4;
-  --amber:#fbbf24; --amber-soft:rgba(245,158,11,.24); --amber-line:rgba(251,191,36,.5);
-  --violet:#c4b5fd; --violet-soft:rgba(167,139,250,.24);
-  --accent-soft:rgba(129,140,248,.26); --accent-ink:#dbe0ff;
-  --info-soft:rgba(96,165,250,.22); --info-line:rgba(125,180,255,.5); --info-ink:#e3eeff;
-  --cur:#6366f1; --cur-ring:rgba(165,180,252,.55); --track:rgba(255,255,255,.22); --scrim:rgba(2,6,23,.6);
-  --shadow:none; --shadow-lg:0 14px 36px rgba(0,0,0,.38);
-  --gfill:rgba(10,16,44,.62); --grim:rgba(255,255,255,.32);
-}
-html[data-style="glass"][data-theme="light"]{
-  --ink:#0b1226; --ink-2:#1f2a47; --muted:#44537a;
-  --line:rgba(11,18,38,.14); --line-2:rgba(11,18,38,.26);
-  --surface:rgba(255,255,255,.58); --surface-2:rgba(255,255,255,.44); --surface-3:rgba(255,255,255,.66);
-  --blue:#1d4ed8; --blue-d:#1e40af; --blue-soft:rgba(37,99,235,.14); --blue-ring:rgba(37,99,235,.38);
-  --green-soft:rgba(22,163,74,.17); --green-line:rgba(22,163,74,.55);
-  --red-soft:rgba(220,38,38,.15); --red-line:rgba(220,38,38,.5);
-  --amber-soft:rgba(217,119,6,.15); --amber-line:rgba(217,119,6,.45);
-  --violet-soft:rgba(124,58,237,.14); --accent-soft:rgba(67,56,202,.12);
-  --info-soft:rgba(37,99,235,.12); --info-line:rgba(37,99,235,.35);
-  --track:rgba(11,18,38,.14); --scrim:rgba(11,18,38,.35);
-  --shadow:none; --shadow-lg:0 14px 34px rgba(30,40,90,.16);
-  --gfill:rgba(255,255,255,.66); --grim:rgba(255,255,255,.9);
-}
-/* wallpaper cadangan (di bawah canvas; satu-satunya wallpaper bila WebGL2 tidak tersedia) */
-html[data-style="glass"][data-theme="dark"] body{background:radial-gradient(900px 640px at 12% 8%,rgba(34,211,238,.30),transparent 62%),radial-gradient(820px 620px at 88% 18%,rgba(236,72,153,.26),transparent 62%),radial-gradient(900px 700px at 55% 105%,rgba(99,102,241,.38),transparent 62%),#090d24;background-attachment:fixed}
-html[data-style="glass"][data-theme="light"] body{background:radial-gradient(800px 600px at 8% 10%,rgba(255,196,180,.75),transparent 62%),radial-gradient(800px 600px at 92% 30%,rgba(170,205,255,.8),transparent 62%),radial-gradient(800px 600px at 50% 105%,rgba(190,240,210,.7),transparent 62%),#f3efe8;background-attachment:fixed}
-html.gl-on[data-style="glass"] body{background:transparent}
-html[data-style="glass"] body{text-shadow:none}
-html[data-style="glass"][data-theme="dark"] body{text-shadow:0 1px 3px rgba(0,0,0,.30)}
-html[data-style="glass"] input,html[data-style="glass"] textarea,html[data-style="glass"] select{text-shadow:none}
-html[data-style="glass"] .app{position:relative;z-index:1;padding:14px;gap:14px}
-html[data-style="glass"] .side,
-html[data-style="glass"] .topbar,
-html[data-style="glass"] .foot,
-html[data-style="glass"] .card{background:var(--gfill);border:1px solid var(--line);backdrop-filter:blur(26px) saturate(1.35);-webkit-backdrop-filter:blur(26px) saturate(1.35);box-shadow:inset 0 1px 0 var(--grim),var(--shadow-lg)}
-html[data-style="glass"] .side{height:calc(100vh - 28px);top:14px;border-radius:30px;border-right:1px solid var(--line)}
-html[data-style="glass"] .brand{border-bottom-color:var(--line)}
-html[data-style="glass"] .nav-item{border-radius:16px}
-html[data-style="glass"] .nav-item.active::before{display:none}
-html[data-style="glass"] .nav-item:hover{background:rgba(255,255,255,.10)}
-html[data-style="glass"] .nav-item.active{background:var(--blue-soft)}
-html[data-style="glass"] .side-foot{border-top-color:var(--line)}
-html[data-style="glass"] .topbar{top:14px;height:60px;border-radius:24px;margin:0 0 14px;padding:0 20px}
-html[data-style="glass"] .main{padding:0 4px 28px}
-html[data-style="glass"] .panel{top:104px}
-html[data-style="glass"] .foot{margin-top:6px;border-radius:24px;padding:16px 22px}
-html[data-style="glass"] .card{border-radius:28px;padding:24px 26px}
-html[data-style="glass"] .quiz-card:hover{border-color:var(--line-2)}
-html[data-style="glass"] .hero{border-radius:30px;background:linear-gradient(120deg,rgba(14,28,72,.80),rgba(37,99,235,.62));backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);border:1px solid rgba(255,255,255,.26);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),var(--shadow-lg);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.3)}
-html[data-style="glass"] .icon-btn{border-radius:50%;background:var(--surface-3);border:1px solid var(--line-2);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 var(--grim)}
-html[data-style="glass"] .btn{border-radius:99px;padding:10px 20px;background:var(--surface-3);border-color:var(--line-2);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 var(--grim)}
-html[data-style="glass"] .btn.primary{background:rgba(37,99,235,.80);border-color:rgba(255,255,255,.34);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.3)}
-html[data-style="glass"] .btn.ghost{background:transparent;border-color:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-html[data-style="glass"] .btn:not(:disabled):hover{background:var(--surface-3);box-shadow:inset 0 1px 0 var(--grim),0 6px 18px rgba(0,0,0,.18)}
-html[data-style="glass"] .btn.primary:not(:disabled):hover{background:rgba(37,99,235,.9)}
-html[data-style="glass"] .opt,
-html[data-style="glass"] .match-row,
-html[data-style="glass"] .ord li{background:var(--surface);border-color:var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-html[data-style="glass"] .opt{border-radius:22px;padding:14px 18px;font-weight:500}
-html[data-style="glass"] .opt:hover{background:var(--surface-3);border-color:var(--line-2)}
-html[data-style="glass"] .opt.sel{background:var(--blue-soft);border-color:var(--blue)}
-html[data-style="glass"] .opt.ok{background:var(--green-soft);border-color:var(--green)}
-html[data-style="glass"] .opt.bad{background:var(--red-soft);border-color:var(--red)}
-html[data-style="glass"] .opt .mk{background:transparent;border-color:var(--line-2)}
-html[data-style="glass"] .opt .lt{color:var(--ink-2)}
-html[data-style="glass"] .match-row{border-radius:22px}
-html[data-style="glass"] .match-row .l{background:var(--accent-soft)}
-html[data-style="glass"] .ord li{border-radius:20px}
-html[data-style="glass"] .grid button{border-radius:12px;background:var(--surface-3);border-color:var(--line)}
-html[data-style="glass"] .pts{background:var(--surface-3);color:var(--ink);border:1px solid var(--line-2)}
-html[data-style="glass"] .badge{background:var(--surface-3);border-color:var(--line-2);color:var(--ink)}
-html[data-style="glass"] .ring .in{background:var(--gfill)}
-html[data-style="glass"] input.txt,html[data-style="glass"] textarea,html[data-style="glass"] select{background:var(--surface);border-color:var(--line-2);color:var(--ink);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-html[data-style="glass"] .rview{background:var(--surface-2);border-color:var(--line)}
-html[data-style="glass"] .rres,html[data-style="glass"] .rbar input[type=number],html[data-style="glass"] .rsearch input{background:var(--surface-3);border-color:var(--line-2);color:var(--ink)}
-html[data-style="glass"] .chip,html[data-style="glass"] .status.new{background:var(--surface-3);border-color:var(--line-2)}
-html[data-style="glass"] .tabs button.on{color:var(--blue)}
-html[data-style="glass"] .zoom{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-/* elemen yang digambar shader: kaca CSS dimatikan, kontennya tetap HTML biasa */
-html[data-style="glass"] .gx{background:transparent!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-html[data-style="glass"] .gx.btn.primary,html[data-style="glass"] .gx .btn.primary{color:#fff}
-html[data-style="glass"][data-theme="light"] .grid button.cur.gx{color:#0b1226;font-weight:700}
-/* tombol pengganti tampilan */
-#styleBtn.on{color:var(--blue);border-color:var(--blue-ring)}
-#styleBtn svg path.hl{fill:currentColor;stroke:none;opacity:.35}
-html[data-style="glass"] .menu-btn{display:none}
-@media (max-width:860px){
-  html[data-style="glass"] .app{padding:8px;gap:8px}
-  html[data-style="glass"] .menu-btn{display:grid}
-  html[data-style="glass"] .side{left:-310px;top:8px;height:calc(100vh - 16px)}
-  html[data-style="glass"] .side.open{left:8px}
-  html[data-style="glass"] .topbar{top:8px;padding:0 12px;margin-bottom:10px}
-  html[data-style="glass"] .main{padding:0 0 24px}
-  html[data-style="glass"] .card{padding:18px;border-radius:24px}
-  html[data-style="glass"] .panel{top:auto}
-}
-@media (max-width:1000px){ html[data-style="glass"] .panel{position:static} }
-@media (prefers-reduced-transparency:reduce){ html[data-style="glass"] .gx{background:var(--gfill)!important} }
+
+.gframe{position:relative;padding:0;overflow:hidden;height:calc(100vh - 230px);min-height:420px}
+.gframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;opacity:0;transition:opacity .3s}
+.gframe.ready iframe{opacity:1}
+.gframe .ld{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:var(--muted)}
+.gnote{font-size:12.5px;margin-top:10px}
+/* ================= KONTROL & TOMBOL (gaya konsisten) ================= */
+.topbar{gap:6px}
+.icon-btn{width:36px;height:36px;flex:0 0 36px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--ink-2);position:relative;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.icon-btn:hover{background:var(--surface-3);color:var(--ink)}
+.icon-btn:focus-visible,.btn:focus-visible,.nav-item:focus-visible,.seg button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.icon-btn.dock-btn-on,.icon-btn[aria-expanded="true"],.collapse-btn.on{background:var(--blue-soft);color:var(--blue)!important;border-color:transparent!important}
+.tb-sep{width:1px;height:22px;background:var(--line);margin:0 6px}
+.save-st{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;color:var(--muted);padding:0 6px;transition:opacity .25s}
+.save-st i{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
+@media (max-width:1100px){ .save-st span{display:none} }
+@media (max-width:860px){ .save-st,.tb-sep{display:none} }
+/* tooltip */
+[data-tip]::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);left:50%;transform:translate(-50%,-4px);background:#111827;color:#fff;font-size:12px;font-weight:500;white-space:nowrap;padding:5px 9px;border-radius:7px;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:60}
+[data-tip]:hover::after{opacity:1;transform:translate(-50%,0);transition-delay:.35s}
+[data-tip][aria-expanded="true"]::after{display:none}
+[data-theme="dark"] [data-tip]::after{background:#e5e7eb;color:#111827}
+/* menu pengaturan */
+.menu-wrap{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 8px);width:348px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px rgba(15,23,42,.16),0 2px 6px rgba(15,23,42,.06);padding:8px;z-index:70;transform-origin:top right;animation:menuIn .16s cubic-bezier(.2,.8,.2,1)}
+.menu[hidden]{display:none}
+.menu-h{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;padding:8px 10px 6px}
+.menu-row>span{white-space:nowrap}
+.menu-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 10px;border-radius:10px;font-size:13.5px;font-weight:600;color:var(--ink)}
+.menu-row:hover{background:var(--surface-2)}
+.menu-note{font-size:12px;color:var(--muted);line-height:1.45;margin:4px 10px 6px;padding-top:8px;border-top:1px solid var(--line)}
+@keyframes menuIn{from{opacity:0;transform:scale(.96) translateY(-4px)}to{opacity:1;transform:none}}
+/* segmented control */
+.seg{display:inline-flex;background:var(--surface-3);border-radius:9px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;color:var(--muted);font:600 12.5px/1 inherit;font-family:inherit;padding:7px 10px;border-radius:7px;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,box-shadow .15s}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(15,23,42,.14)}
+/* baris pengaturan di sidebar (switch) */
+.set-row .sw{margin-left:auto;width:32px;height:18px;border-radius:99px;background:var(--line-2);position:relative;flex:0 0 32px;transition:background .2s}
+.set-row .sw::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s}
+.set-row[aria-checked="true"] .sw{background:var(--blue)}
+.set-row[aria-checked="true"] .sw::after{transform:translateX(14px)}
+.set-row .set-val{white-space:nowrap;margin-left:auto;font-style:normal;font-size:11.5px;font-weight:600;color:var(--muted);background:var(--surface-3);border-radius:99px;padding:2px 8px}
+/* tombol sekunder dengan ikon */
+.btn svg{width:16px;height:16px;flex:0 0 16px}
+.btn.soft{background:var(--blue-soft);border-color:transparent;color:var(--blue)}
+.btn.soft:hover{background:var(--blue-soft);filter:brightness(.97)}
+/* animasi dimatikan */
+html.no-anim *,html.no-anim *::before,html.no-anim *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 </style>
 </head>
 <body>
@@ -613,8 +560,9 @@ html[data-style="glass"] .menu-btn{display:none}
     <h6>Tautan</h6>
     <a class="nav-item" href="https://portal.its.ac.id" target="_blank" rel="noopener noreferrer" id="portalLink"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="M7 10.5v4.5c0 1.4 2.2 3 5 3s5-1.6 5-3v-4.5"/></svg><span>myITS Portal</span><svg style="margin-left:auto;width:14px;flex-basis:14px;height:14px" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
     <h6>Pengaturan</h6>
-    <button class="nav-item" id="styleNav"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 3.5s6 6.2 6 10.5a6 6 0 0 1-12 0C6 9.7 12 3.5 12 3.5z"/><path d="M9.2 14.2a3 3 0 0 0 2 2.6" stroke-linecap="round"/></svg><span id="styleLbl">Tampilan Liquid Glass</span></button>
-    <button class="nav-item" id="themeNav"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none" opacity=".35"/></svg><span id="themeLbl">Mode gelap</span></button>
+    <button class="nav-item set-row" id="themeNav" role="switch" aria-checked="false"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>Mode gelap</span><i class="sw"></i></button>
+    <button class="nav-item set-row" id="animNav" role="switch" aria-checked="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg><span>Animasi</span><i class="sw"></i></button>
+    <button class="nav-item set-row" id="viewerNav"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Penampil modul</span><em class="set-val" id="viewerLbl">Drive</em></button>
     <button class="nav-item" id="resetAll"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Reset progres saya</button>
     <div class="grow"></div>
     <div class="side-foot">Progres disimpan di browser ini saja.<br>© 2026 Simon</div>
@@ -626,13 +574,23 @@ html[data-style="glass"] .menu-btn{display:none}
       <button class="icon-btn menu-btn" onclick="toggleSide()" aria-label="Buka menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <nav class="crumbs" id="crumbs"></nav>
       <div class="sp"></div>
-      <span class="chip" id="saveChip"><i></i>Tersimpan otomatis</span>
-      <button class="icon-btn" id="dockBtn" aria-label="Buka modul di samping" title="Modul di samping kanan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M14.5 4v16"/></svg></button>
-      <button class="icon-btn" id="styleBtn" aria-label="Ganti tampilan klasik / Liquid Glass" title="Tampilan: klasik / Liquid Glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5s6 6.2 6 10.5a6 6 0 0 1-12 0C6 9.7 12 3.5 12 3.5z"/><path class="hl" d="M9 14a3 3 0 0 0 1.4 2.5"/></svg></button>
-      <button class="icon-btn theme-btn" id="themeBtn" aria-label="Ganti tema" title="Ganti tema terang/gelap">
+      <span class="save-st" id="saveChip" title="Progres tersimpan otomatis di browser ini"><i></i><span>Tersimpan</span></span>
+      <div class="tb-sep" aria-hidden="true"></div>
+      <button class="icon-btn" id="dockBtn" aria-label="Tampilkan modul di samping" data-tip="Modul di samping"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M14.5 4v16"/></svg></button>
+      <button class="icon-btn theme-btn" id="themeBtn" aria-label="Ganti tema terang/gelap" data-tip="Tema">
         <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
         <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
       </button>
+      <div class="menu-wrap">
+        <button class="icon-btn" id="setBtn" aria-label="Pengaturan" aria-haspopup="true" aria-expanded="false" data-tip="Pengaturan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+        <div class="menu" id="setMenu" role="menu" hidden>
+          <div class="menu-h">Pengaturan</div>
+          <div class="menu-row"><span>Tema</span><div class="seg" id="segTheme"><button data-v="light">Terang</button><button data-v="dark">Gelap</button></div></div>
+          <div class="menu-row"><span>Animasi</span><div class="seg" id="segAnim"><button data-v="on">Aktif</button><button data-v="off">Mati</button></div></div>
+          <div class="menu-row"><span>Penampil modul</span><div class="seg" id="segViewer"><button data-v="drive">Google Drive</button><button data-v="local">Bawaan</button></div></div>
+          <p class="menu-note">Google Drive memakai penampil PDF dari Google. Bawaan mendukung lompat halaman, zoom, dan pencarian per halaman.</p>
+        </div>
+      </div>
     </header>
     <main class="main"><div class="wrap" id="view"></div></main>
     <footer class="foot"><span>© 2026 Simon · Let Me See: Sisop Learning Portal · Latihan mandiri Sistem Operasi &amp; Jaringan Komputer</span><span>Materi modul: slide <i>Computer Networking: A Top-Down Approach</i> (Kurose &amp; Ross)</span></footer>
@@ -736,7 +694,7 @@ function home(){
   <div class="home-grid">${QZ.map(quizCard).join("")}</div>
   <div class="sec-head"><h3>Modul</h3><span>${MODULES.length} modul</span></div>
   <div class="home-grid">` + MODULES.map(m=>`<div class="card quiz-card"><div class="hd"><div class="ic v">${ICON.book}</div><div class="status mod"><i></i>${m.pages} slide · PDF</div></div><h3>${esc(m.title)}</h3><div class="muted grow" style="font-size:13.5px">${esc(m.desc)}</div>
-      <div class="row" style="margin-top:14px"><button class="btn primary" onclick="go('modul:${m.id}')">${modState(m.id).page>1?"Lanjut baca (hal. "+modState(m.id).page+")":"Baca Modul"}</button>${(m.quizzes||[]).map(q=>`<button class="btn" onclick="go('quiz:${q[0]}')">${q[1]}</button>`).join("")}</div></div>`).join("") + `</div>
+      <div class="row" style="margin-top:14px"><button class="btn primary" onclick="go('modul:${m.id}')">${curViewer()==="local"&&modState(m.id).page>1?"Lanjut baca (hal. "+modState(m.id).page+")":"Baca Modul"}</button>${(m.quizzes||[]).map(q=>`<button class="btn" onclick="go('quiz:${q[0]}')">${q[1]}</button>`).join("")}</div></div>`).join("") + `</div>
   <div class="sec-head"><h3>Cara Pakai</h3></div>
   <div class="card"><div class="howto">
     <div><i>1</i><span><b>Mode cek langsung</b> (panel kanan) menampilkan benar/salah begitu kamu menekan Cek Jawaban.</span></div>
@@ -808,7 +766,7 @@ function quiz(qz){
   }
   const n = D.questions.length;
   const canCheck = s.instant && !checked && !s.done;
-  view.innerHTML = `<div class="top"><div><span class="eyebrow">Kuis Latihan · ${D.questions.length} soal</span><h1>${esc(D.title)}</h1></div><div class="row">${D.module?`<button class="btn" onclick="go('modul:${D.module}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16"/></svg>Baca Modul</button><button class="btn dock-trigger" onclick="dockToggle('${D.module}')" title="Buka modul di samping kanan">Modul di samping</button>`:""}</div></div>
+  view.innerHTML = `<div class="top"><div><span class="eyebrow">Kuis Latihan · ${D.questions.length} soal</span><h1>${esc(D.title)}</h1></div><div class="row">${D.module?`<button class="btn dock-trigger" id="dockTrig" onclick="dockToggle(routeModule())" aria-pressed="${dockSt.open}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M14.5 4v16"/></svg><span>${dockSt.open?"Sembunyikan modul":"Tampilkan modul"}</span></button>`:""}</div></div>
   <div class="quiz"><div>
    <div class="card">
     <div class="qhead"><div><div class="crumb">Section ${sec.idx} of ${sec.total} · ${esc(sec.name)}</div>
@@ -983,10 +941,16 @@ function modul(id, pg){
   if(!m){
     view.innerHTML = `<div class="top"><div><span class="eyebrow">Belajar</span><h1>Modul Perkuliahan</h1></div></div>
     <div class="home-grid">` + MODULES.map(m=>`<div class="card quiz-card"><div class="hd"><div class="ic v">${ICON.book}</div><div class="status mod"><i></i>${m.pages} slide · PDF</div></div><h3>${esc(m.title)}</h3><div class="muted" style="font-size:13.5px">${esc(m.desc)}</div>
-      <div class="row" style="margin-top:16px"><button class="btn primary" onclick="go('modul:${m.id}')">${modState(m.id).page>1?"Lanjut baca (hal. "+modState(m.id).page+")":"Baca Modul"}</button><a class="btn" href="${m.file}" download>Unduh PDF</a>${(m.quizzes||[]).map(q=>`<button class="btn" onclick="go('quiz:${q[0]}')">${q[1]}</button>`).join("")}</div></div>`).join("") + `</div>`;
+      <div class="row" style="margin-top:16px"><button class="btn primary" onclick="go('modul:${m.id}')">${curViewer()==="local"&&modState(m.id).page>1?"Lanjut baca (hal. "+modState(m.id).page+")":"Baca Modul"}</button><a class="btn" href="${m.file}" download>Unduh PDF</a>${(m.quizzes||[]).map(q=>`<button class="btn" onclick="go('quiz:${q[0]}')">${q[1]}</button>`).join("")}</div></div>`).join("") + `</div>`;
     animClass("modul", null); return;
   }
   const ms = modState(id);
+  if(curViewer()==="drive"){
+    view.innerHTML = `<div class="top"><div><span class="eyebrow">Modul · ${m.pages} slide</span><h1>${esc(m.title)}</h1></div><div class="row">${(m.quizzes||[]).map(q=>`<button class="btn" onclick="go('quiz:${q[0]}')">${q[1]}</button>`).join("")}<a class="btn" href="${extUrl(m)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Buka di tab baru</a></div></div>
+    <div class="card gframe"><div class="ld"><i class="spin"></i><br>Memuat dari Google…</div><iframe title="${esc(m.title)}" src="${driveUrl(m)}" allow="autoplay" onload="this.parentNode.classList.add('ready')"></iframe></div>
+    <p class="muted gnote">Ditampilkan dengan penampil Google. Untuk lompat halaman, zoom, dan pencarian per halaman, pilih penampil <b>Bawaan</b> di Pengaturan.</p>`;
+    animClass("modul:"+id, null); return;
+  }
   view.innerHTML = `<div class="top"><div><span class="eyebrow">Modul · ${m.pages} slide</span><h1>${esc(m.title)}</h1></div><div class="row"><button class="btn" onclick="go('modul')">← Daftar Modul</button>${(m.quizzes||[]).map(q=>`<button class="btn" onclick="go('quiz:${q[0]}')">${q[1]}</button>`).join("")}</div></div>
   <div class="card reader" id="reader">
     <div class="rbar">
@@ -1133,7 +1097,7 @@ function setCrumbs(parts){
 /* ---------- THEME ---------- */
 function curTheme(){ return document.documentElement.getAttribute("data-theme")==="dark" ? "dark" : "light"; }
 function setTheme(th){ document.documentElement.setAttribute("data-theme", th); try{ localStorage.setItem("sjk-theme", th); }catch(e){} syncThemeUi(); }
-function syncThemeUi(){ const d = curTheme()==="dark"; const l=document.getElementById("themeLbl"); if(l) l.textContent = d ? "Mode terang" : "Mode gelap"; const m=document.querySelector('meta[name="theme-color"]'); if(m) m.content = d ? "#0b1120" : "#1e3a8a"; }
+function syncThemeUi(){ const d = curTheme()==="dark"; const n=document.getElementById("themeNav"); if(n) n.setAttribute("aria-checked", d); if(typeof syncSettingsUi==="function") syncSettingsUi(); const m=document.querySelector('meta[name="theme-color"]'); if(m) m.content = d ? "#0b1120" : "#1e3a8a"; }
 document.getElementById("themeBtn").onclick = ()=>setTheme(curTheme()==="dark"?"light":"dark");
 document.getElementById("themeNav").onclick = ()=>setTheme(curTheme()==="dark"?"light":"dark");
 try{ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e=>{ let saved=null; try{ saved=localStorage.getItem("sjk-theme"); }catch(_){} if(!saved){ document.documentElement.setAttribute("data-theme", e.matches?"dark":"light"); syncThemeUi(); } }); }catch(e){}
@@ -1153,17 +1117,32 @@ const dkq = i=>document.getElementById(i);
 function dockBuild(){
   if(dkEl) return dkEl;
   dkEl = document.createElement("aside"); dkEl.className = "dock"; dkEl.id = "dock"; dkEl.setAttribute("aria-label","Modul di samping");
+  const I = (d,w)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w||1.9}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   dkEl.innerHTML = `<div class="dk-grip" id="dkGrip" title="Geser untuk mengubah lebar (klik dua kali = 50:50)"></div>
-  <div class="dk-h"><select id="dkSel" aria-label="Pilih modul">${MODULES.map(m=>`<option value="${m.id}">${esc(m.title)}</option>`).join("")}</select><span class="dk-split" role="group" aria-label="Pembagian layar"><button class="btn" data-p="30" title="Modul 30% layar">30</button><button class="btn" data-p="50" title="Bagi 50 : 50">50</button><button class="btn" data-p="70" title="Modul 70% layar">70</button></span><button class="btn" id="dkFull" title="Buka di halaman penuh">↗</button><button class="btn" id="dkClose" title="Tutup panel">✕</button></div>
-  <div class="dk-bar"><button class="btn" id="dkPrev" title="Halaman sebelumnya">←</button><input type="number" id="dkNum" min="1" value="1"><span class="pg" id="dkTot">/ 1</span><button class="btn" id="dkNext" title="Halaman berikutnya">→</button><input type="range" id="dkRange" min="1" max="1" value="1"><button class="btn" id="dkZm" title="Perkecil">−</button><span class="pg" id="dkZv">100%</span><button class="btn" id="dkZp" title="Perbesar">+</button></div>
-  <div class="dk-bar dk-sbar"><input class="dk-q" id="dkQ" placeholder="Cari di seluruh modul… (Ctrl+Shift+F)"><button class="btn" id="dkHp" title="Hasil sebelumnya (Shift+Enter)">↑</button><button class="btn" id="dkHn" title="Hasil berikutnya (Enter)">↓</button><span class="pg" id="dkCnt"></span></div>
+  <div class="dk-h">
+    <div class="dk-sel-wrap">${I('<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16"/>')}<select id="dkSel" aria-label="Pilih modul">${MODULES.map(m=>`<option value="${m.id}">${esc(m.title)}</option>`).join("")}</select></div>
+    <div class="seg dk-split" role="group" aria-label="Lebar panel modul"><button data-p="30" title="Modul 30% layar">30%</button><button data-p="50" title="Bagi 50 : 50">50%</button><button data-p="70" title="Modul 70% layar">70%</button></div>
+    <div class="dk-acts">
+      <a class="icon-btn" id="dkExt" target="_blank" rel="noopener" aria-label="Buka di tab baru" data-tip="Buka di tab baru">${I('<path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>')}</a>
+      <button class="icon-btn" id="dkFull" aria-label="Buka di halaman Modul" data-tip="Halaman penuh">${I('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>')}</button>
+      <button class="icon-btn" id="dkClose" aria-label="Tutup panel" data-tip="Tutup">${I('<path d="M6 6l12 12M18 6 6 18"/>',2)}</button>
+    </div>
+  </div>
+  <div class="dk-local">
+    <div class="dk-bar">
+      <div class="dk-grp"><button class="icon-btn" id="dkPrev" aria-label="Halaman sebelumnya" data-tip="Sebelumnya">${I('<path d="m15 6-6 6 6 6"/>',2)}</button><input type="number" id="dkNum" min="1" value="1" aria-label="Nomor halaman"><span class="pg" id="dkTot">/ 1</span><button class="icon-btn" id="dkNext" aria-label="Halaman berikutnya" data-tip="Berikutnya">${I('<path d="m9 6 6 6-6 6"/>',2)}</button></div>
+      <input type="range" id="dkRange" min="1" max="1" value="1" aria-label="Geser halaman">
+      <div class="dk-grp"><button class="icon-btn" id="dkZm" aria-label="Perkecil" data-tip="Perkecil">${I('<path d="M5 12h14"/>',2)}</button><span class="pg dk-zv" id="dkZv">100%</span><button class="icon-btn" id="dkZp" aria-label="Perbesar" data-tip="Perbesar">${I('<path d="M12 5v14M5 12h14"/>',2)}</button></div>
+    </div>
+    <div class="dk-bar dk-sbar"><div class="dk-search">${I('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>')}<input class="dk-q" id="dkQ" placeholder="Cari di seluruh modul (Ctrl+Shift+F)"><span class="pg" id="dkCnt"></span></div><button class="icon-btn" id="dkHp" aria-label="Hasil sebelumnya" data-tip="Sebelumnya">${I('<path d="m6 15 6-6 6 6"/>',2)}</button><button class="icon-btn" id="dkHn" aria-label="Hasil berikutnya" data-tip="Berikutnya">${I('<path d="m6 9 6 6 6-6"/>',2)}</button></div>
+  </div>
   <div class="dk-res" id="dkRes"></div>
   <div class="dk-view" id="dkView" tabindex="-1"><div class="ld" id="dkLd"><i class="spin"></i><br>Memuat modul…</div></div>`;
   document.body.appendChild(dkEl);
   dkq("dkSel").onchange = e=>dockLoad(e.target.value);
   dkq("dkClose").onclick = ()=>dockClose(true);
-  dkq("dkFull").onclick = ()=>{ const id = dockSt.id, pg = DK ? DK.page : 1; dockClose(false); go("modul:"+id+":"+pg); };
-  dkEl.querySelectorAll(".dk-split .btn").forEach(b=>b.onclick=()=>dockShare(+b.dataset.p/100));
+  dkq("dkFull").onclick = ()=>{ const id = dockSt.id, pg = DK ? DK.page : 1; go("modul:"+id+(curViewer()==="local" ? ":"+pg : "")); };
+  dkEl.querySelectorAll(".dk-split button").forEach(b=>b.onclick=()=>dockShare(+b.dataset.p/100));
   dkq("dkGrip").ondblclick = ()=>dockShare(.5);
   dkq("dkPrev").onclick = ()=>dkGo((DK?DK.page:1)-1); dkq("dkNext").onclick = ()=>dkGo((DK?DK.page:1)+1);
   dkq("dkNum").onchange = e=>dkGo(+e.target.value||1);
@@ -1179,13 +1158,13 @@ function dockBuild(){
   dkEl.addEventListener("pointerenter", ()=>dkHover = true); dkEl.addEventListener("pointerleave", ()=>dkHover = false);
   // geser lebar panel
   const grip = dkq("dkGrip");
-  grip.onpointerdown = e=>{ e.preventDefault(); grip.setPointerCapture(e.pointerId); document.documentElement.classList.add("dk-drag"); const mv = ev=>setDockW(window.innerWidth - ev.clientX - (document.documentElement.dataset.style==="glass"?14:0)); const up = ()=>{ document.documentElement.classList.remove("dk-drag"); grip.removeEventListener("pointermove",mv); grip.removeEventListener("pointerup",up); dkSave(); dkRelayout(); }; grip.addEventListener("pointermove",mv); grip.addEventListener("pointerup",up); };
+  grip.onpointerdown = e=>{ e.preventDefault(); grip.setPointerCapture(e.pointerId); document.documentElement.classList.add("dk-drag"); const mv = ev=>setDockW(window.innerWidth - ev.clientX); const up = ()=>{ document.documentElement.classList.remove("dk-drag"); grip.removeEventListener("pointermove",mv); grip.removeEventListener("pointerup",up); dkSave(); dkRelayout(); }; grip.addEventListener("pointermove",mv); grip.addEventListener("pointerup",up); };
   window.addEventListener("resize", ()=>{ clearTimeout(dkEl._rz); dkEl._rz = setTimeout(dkRelayout, 200); });
   return dkEl;
 }
 /* Ctrl+F dan tombol scroll mengikuti posisi kursor */
 window.addEventListener("keydown", e=>{
-  if(!dockSt.open || !DK || !dkEl || document.documentElement.classList.contains("dock-off")) return;
+  if(!dockSt.open || !DK || !dkEl || document.documentElement.classList.contains("dock-off") || dkEl.classList.contains("drive-mode")) return;
   const over = dkHover, tag = (e.target.tagName||"");
   if((e.ctrlKey||e.metaKey) && e.shiftKey && !e.altKey && e.key.toLowerCase()==="f" && over){ e.preventDefault(); const q = dkq("dkQ"); q.focus(); q.select(); return; }   // Ctrl+F biasa = pencarian bawaan browser
   if(/INPUT|TEXTAREA|SELECT|BUTTON/.test(tag) || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -1200,15 +1179,23 @@ window.addEventListener("keydown", e=>{
   else if(k===2||k===-2) el.scrollBy({top:(k>0?1:-1)*sh*vh*.9});
   else if(k===3) el.scrollTo({top:0}); else el.scrollTo({top:el.scrollHeight});
 });
-function setDockW(w){ dockSt.w = Math.max(320, Math.min(Math.round(window.innerWidth*.8), Math.round(w))); document.documentElement.style.setProperty("--dw", dockSt.w+"px"); }
+function setDockW(w){
+  dockSt.w = Math.max(320, Math.min(Math.round(window.innerWidth*.8), Math.round(w))); document.documentElement.style.setProperty("--dw", dockSt.w+"px");
+  if(dkEl){ const sideW = (document.documentElement.classList.contains("side-collapsed") || window.innerWidth<=860) ? 0 : 264, pc = dockSt.w / Math.max(1, window.innerWidth - sideW) * 100;
+    dkEl.querySelectorAll(".dk-split button").forEach(b=>b.classList.toggle("on", Math.abs(+b.dataset.p - pc) < 4)); }
+}
 function dockHalf(){ dockShare(.5); }
 function dockShare(f){
-  const sideW = (document.documentElement.classList.contains("side-collapsed") || window.innerWidth<=860) ? 0 : 264, glass = document.documentElement.dataset.style==="glass" ? 28 : 0;
-  setDockW((window.innerWidth - sideW - glass)*f); dkSave(); setTimeout(dkRelayout, 360);
-  const pc = Math.round(f*100); dkEl && dkEl.querySelectorAll('.dk-split .btn').forEach(b=>b.classList.toggle('on', +b.dataset.p===pc));
+  const sideW = (document.documentElement.classList.contains("side-collapsed") || window.innerWidth<=860) ? 0 : 264;
+  setDockW((window.innerWidth - sideW)*f); dkSave(); setTimeout(dkRelayout, 360);
 }
-function dockSync(){ const on = dockSt.open; document.documentElement.classList.toggle("dock-open", on); const b = document.getElementById("dockBtn"); if(b) b.classList.toggle("dock-btn-on", on); }
-function routeModule(){ const [p,a] = location.hash.slice(1).split(":"); return (p==="quiz"||p==="result") && DATA[a] && DATA[a].module ? DATA[a].module : null; }
+function dockSync(){ const on = dockSt.open; document.documentElement.classList.toggle("dock-open", on); const b = document.getElementById("dockBtn"); if(b){ b.classList.toggle("dock-btn-on", on); b.setAttribute("data-tip", on ? "Sembunyikan modul" : "Modul di samping"); } const tg = document.getElementById("dockTrig"); if(tg){ tg.setAttribute("aria-pressed", on); tg.classList.toggle("soft", on); tg.querySelector("span").textContent = on ? "Sembunyikan modul" : "Tampilkan modul"; } }
+function routeModule(){
+  const [p,a] = location.hash.slice(1).split(":"); const D = DATA[a];
+  if(!((p==="quiz"||p==="result") && D)) return null;
+  if(D.modmap && p==="quiz"){ const cur = (st(a).cur||0)+1; let id = D.module; D.modmap.forEach(([from,mid])=>{ if(cur>=from) id = mid; }); return id; }   // kuis campuran: modul mengikuti bagian soal
+  return D.module || null;
+}
 function dockOpen(id){
   dockBuild(); setDockW(dockSt.w);
   id = id || dockSt.id || MODULES[0].id; if(!MODULES.find(m=>m.id===id)) id = MODULES[0].id;
@@ -1218,15 +1205,42 @@ function dockClose(byUser){ dockSt.open = false; if(byUser) dockSt.auto = false;
 function dockToggle(id){ if(dockSt.open && (!id || id===dockSt.id)) dockClose(true); else { dockSt.auto = true; dockOpen(id || routeModule()); } }
 /* dipanggil tiap pindah rute: buka otomatis saat masuk kuis & ikuti modul kuisnya */
 function dockAuto(qz){
-  if(qz===lastAutoQz) return; lastAutoQz = qz;
+  const key = qz ? qz+"|"+routeModule() : null;
+  if(key===lastAutoQz) return; lastAutoQz = key;
   if(!dockSt.auto) return;
   const mid = routeModule();
-  if(!dockSt.open) dockOpen(mid); else if(mid && mid!==dockSt.id) dockLoad(mid);
+  if(!dockSt.open){ if(window.innerWidth > 1150) dockOpen(mid); }   // di layar kecil panel menutupi soal, jadi tidak dibuka otomatis
+  else if(mid && mid!==dockSt.id) dockLoad(mid);
 }
 function dkNewState(m){ return {m, id:m.id, page: Math.max(1, Math.min(m.pages, modState(m.id).page||1)), n: m.pages, doc:null, dead:false, zoom:dockSt.zoom, rend:new Map(), divs:[], aspect:.5625, q:"", qRaw:"", hits:null, hi:0, box:null, scroll:0, hostW:0, resHTML:"", resShown:false, cnt:""}; }
+/* ---- penampil Google Drive ---- */
+function driveUrl(m){ return m.drive ? `https://drive.google.com/file/d/${m.drive}/preview` : "https://docs.google.com/viewer?embedded=true&url=" + encodeURIComponent(new URL(m.file, location.href).href); }
+function extUrl(m){ return m.drive ? `https://drive.google.com/file/d/${m.drive}/view` : m.file; }
+function dkFrame(m){
+  const host = dkq("dkView"); let f = host.querySelector(`.dk-if[data-id="${m.id}"]`);
+  if(!f){
+    f = document.createElement("div"); f.className = "dk-if"; f.dataset.id = m.id; f.hidden = true;
+    f.innerHTML = `<div class="ld"><i class="spin"></i><br>Memuat dari Google…</div><iframe title="${esc(m.title)}" src="${driveUrl(m)}" allow="autoplay" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
+    f.querySelector("iframe").addEventListener("load", ()=>f.classList.add("ready"));
+    host.appendChild(f);
+  }
+  return f;
+}
+function dkShowDrive(m){
+  const host = dkq("dkView"); dkEl.classList.add("drive-mode");
+  host.querySelectorAll(".dk-pages").forEach(b=>b.hidden = true); dkq("dkLd").hidden = true; dkq("dkRes").style.display = "none";
+  const f = dkFrame(m); host.querySelectorAll(".dk-if").forEach(x=>x.hidden = x!==f);
+  dkq("dkExt").href = extUrl(m);
+}
+/* setelah modul aktif tampil, modul lain disiapkan diam-diam supaya ganti modul tidak memuat ulang */
+function dkWarmDrive(){ const idle = f=>("requestIdleCallback" in window) ? requestIdleCallback(f,{timeout:5000}) : setTimeout(f,2000); idle(()=>MODULES.forEach(m=>dkFrame(m))); }
+function dkViewerChanged(){ if(dkEl && dockSt.id){ dockLoad(dockSt.id); } }
 async function dockLoad(id){
   const m = MODULES.find(x=>x.id===id); if(!m) return;
   dockSt.id = id; dkSave();
+  dkq("dkSel").value = id; dkq("dkExt").href = extUrl(m);
+  if(curViewer()==="drive"){ if(DK) DK.scroll = dkq("dkView").scrollTop; DK = dkMods[id] || (dkMods[id] = dkNewState(m)); dkShowDrive(m); dkWarmDrive(); return; }
+  dkEl.classList.remove("drive-mode"); dkq("dkView").querySelectorAll(".dk-if").forEach(x=>x.hidden = true);
   const r = dkMods[id] || (dkMods[id] = dkNewState(m));
   if(DK && DK!==r) DK.scroll = dkq("dkView").scrollTop;
   DK = r; dkq("dkSel").value = id;
@@ -1239,14 +1253,13 @@ async function dockLoad(id){
     if(DK===r) dkLayout(r.page);
   }catch(err){
     console.warn("pdf.js (dock) gagal", err); if(r.dead || DK!==r) return;
-    dkq("dkLd").hidden = true; dkq("dkView").insertAdjacentHTML("beforeend", `<iframe class="dk-if" src="${m.file}#page=${r.page}" style="width:100%;height:100%;min-height:60vh;border:0;background:#fff;border-radius:6px"></iframe>`);
+    dkq("dkLd").innerHTML = "Penampil bawaan tidak bisa memuat modul di browser ini. Coba penampil Google Drive di Pengaturan.";
   }
 }
 /* tampilkan state satu modul (sembunyikan yang lain), pulihkan scroll, pencarian, dan kontrol */
 function dkShow(r){
   const host = dkq("dkView");
   host.querySelectorAll(".dk-pages").forEach(b=>b.hidden = b!==r.box);
-  host.querySelectorAll(".dk-if").forEach(x=>x.remove());
   dkq("dkLd").hidden = !!r.box;
   dkq("dkQ").value = r.qRaw||""; dkq("dkCnt").textContent = r.cnt||"";
   const res = dkq("dkRes"); res.innerHTML = r.resHTML||""; res.style.display = r.resShown ? "block" : "none";
@@ -1395,11 +1408,13 @@ async function dkSearch(q){
 }
 document.getElementById("dockBtn").onclick = ()=>dockToggle(null);
 dockBuild(); setDockW(dockSt.w);
+if(window.innerWidth <= 1150) dockSt.open = false;   // layar kecil: panel tidak langsung menutupi soal
 if(dockSt.open) dockOpen(dockSt.id); else dockSync();
 /* preload: modul kuis yang sedang dibuka langsung dimuat di latar belakang, modul lain menyusul saat browser nganggur */
 (function(){
   const idle = f=>("requestIdleCallback" in window) ? requestIdleCallback(f,{timeout:4000}) : setTimeout(f,1500);
   const first = routeModule() || dockSt.id || MODULES[0].id;
+  if(curViewer()!=="local") return;          // Google Drive: tidak perlu mengunduh PDF ke browser
   getModDoc(first).catch(()=>{});
   const saver = navigator.connection && navigator.connection.saveData;
   if(!saver) idle(()=>{ MODULES.map(m=>m.id).filter(i=>i!==first).reduce((p,i)=>p.then(()=>getModDoc(i)).catch(()=>{}), Promise.resolve()); });
@@ -1418,44 +1433,43 @@ function sideToggle(){
 }
 document.getElementById("collapseBtn").onclick = sideToggle; sideApply();
 
-/* ---------- TAMPILAN: klasik / Liquid Glass ---------- */
-function curStyle(){ return document.documentElement.getAttribute("data-style")==="glass" ? "glass" : "classic"; }
-let glassLoad = null;
-function loadGlass(){
-  if(window.SJKGlass) return Promise.resolve(true);
-  if(!glassLoad) glassLoad = new Promise(res=>{ const s=document.createElement("script"); s.src="glass.js?v=__GLASSV__"; s.onload=()=>res(true); s.onerror=()=>{ glassLoad=null; res(false); }; document.head.appendChild(s); });
-  return glassLoad;
+/* ---------- PENGATURAN: animasi, penampil modul, menu ---------- */
+function animOn(){ return !document.documentElement.classList.contains("no-anim"); }
+function setAnim(on){ document.documentElement.classList.toggle("no-anim", !on); try{ localStorage.setItem("sjk-anim", on ? "on" : "off"); }catch(e){} syncSettingsUi(); }
+function curViewer(){ let v = null; try{ v = localStorage.getItem("sjk-viewer"); }catch(e){} return v==="local" ? "local" : "drive"; }
+function setViewer(v){
+  try{ localStorage.setItem("sjk-viewer", v); }catch(e){}
+  syncSettingsUi();
+  if(typeof dkViewerChanged==="function") dkViewerChanged();
+  const [p] = location.hash.slice(1).split(":"); if(p==="modul") render();
 }
-function syncStyleUi(){
-  const g = curStyle()==="glass", lite = document.documentElement.hasAttribute("data-style-lite");
-  const l=document.getElementById("styleLbl"); if(l) l.textContent = g ? (lite ? "Kembali ke tampilan klasik (lite)" : "Kembali ke tampilan klasik") : "Tampilan Liquid Glass";
-  const b=document.getElementById("styleBtn"); if(b){ b.classList.toggle("on", g); b.title = g ? "Beralih ke tampilan klasik" : "Beralih ke Liquid Glass"; }
+function syncSettingsUi(){
+  const v = curViewer(), d = curTheme()==="dark", an = animOn();
+  const set = (id,val)=>{ const g=document.getElementById(id); if(g) g.querySelectorAll("button").forEach(b=>b.classList.toggle("on", b.dataset.v===val)); };
+  set("segTheme", d ? "dark" : "light"); set("segAnim", an ? "on" : "off"); set("segViewer", v);
+  const a = document.getElementById("animNav"); if(a) a.setAttribute("aria-checked", an);
+  const l = document.getElementById("viewerLbl"); if(l) l.textContent = v==="drive" ? "Drive" : "Bawaan";
 }
-function setStyle(st, persist){
-  document.documentElement.setAttribute("data-style", st);
-  document.documentElement.removeAttribute("data-style-lite");
-  if(persist!==false){ try{ localStorage.setItem("sjk-style", st); }catch(e){} }
-  if(st==="glass"){
-    loadGlass().then(ok=>{
-      if(curStyle()!=="glass") return;
-      const run = ok && window.SJKGlass && SJKGlass.supported() && SJKGlass.start();
-      if(!run) document.documentElement.setAttribute("data-style-lite","1");   /* tanpa WebGL2: kaca frosted CSS saja */
-      syncStyleUi();
-    });
-  } else if(window.SJKGlass){ SJKGlass.stop(); }
-  syncStyleUi();
-}
-const toggleStyle = ()=>setStyle(curStyle()==="glass" ? "classic" : "glass");
-document.getElementById("styleBtn").onclick = toggleStyle;
-document.getElementById("styleNav").onclick = toggleStyle;
-syncStyleUi();
-if(curStyle()==="glass") setStyle("glass", false);
+document.getElementById("animNav").onclick = ()=>setAnim(!animOn());
+document.getElementById("viewerNav").onclick = ()=>setViewer(curViewer()==="drive" ? "local" : "drive");
+document.getElementById("segTheme").onclick = e=>{ const b=e.target.closest("button"); if(b) setTheme(b.dataset.v); };
+document.getElementById("segAnim").onclick = e=>{ const b=e.target.closest("button"); if(b) setAnim(b.dataset.v==="on"); };
+document.getElementById("segViewer").onclick = e=>{ const b=e.target.closest("button"); if(b) setViewer(b.dataset.v); };
+(function(){
+  const btn = document.getElementById("setBtn"), menu = document.getElementById("setMenu");
+  const close = ()=>{ menu.hidden = true; btn.setAttribute("aria-expanded","false"); };
+  btn.onclick = e=>{ e.stopPropagation(); const open = menu.hidden; menu.hidden = !open; btn.setAttribute("aria-expanded", String(open)); };
+  document.addEventListener("click", e=>{ if(!menu.hidden && !menu.contains(e.target)) close(); });
+  document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !menu.hidden){ close(); btn.focus(); } });
+})();
+syncSettingsUi();
 document.getElementById("modCnt").textContent = MODULES.length;
 /* ---------- SINKRON ANTAR TAB ---------- */
 window.addEventListener("storage", e=>{
   if(e.key==="sjk-state"){ const v = store.get("sjk-state", {}); S = (v && typeof v==="object") ? v : {}; const a=document.activeElement; if(!(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) render(); }
   else if(e.key==="sjk-theme" && e.newValue){ document.documentElement.setAttribute("data-theme", e.newValue); syncThemeUi(); }
-  else if(e.key==="sjk-style" && e.newValue){ const s = e.newValue==="glass" ? "glass" : "classic"; if(s!==curStyle()) setStyle(s, false); }
+  else if(e.key==="sjk-anim"){ document.documentElement.classList.toggle("no-anim", e.newValue==="off"); syncSettingsUi(); }
+  else if(e.key==="sjk-viewer"){ syncSettingsUi(); if(typeof dkViewerChanged==="function") dkViewerChanged(); }
 });
 
 function zoom(src){ const z=document.getElementById("zoom"); z.querySelector("img").src=src; z.style.display="flex"; requestAnimationFrame(()=>z.classList.add("show")); }

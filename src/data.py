@@ -618,3 +618,209 @@ APP2 = [
     "The application itself, since UDP does not provide it", "The underlying operating system's IP layer handles it automatically"], 2),
 ]
 assert len(APP2) == 26
+
+
+# ================= PREDIKSI EAS (diambil dari modul Chapter 1 & Chapter 2) =================
+EAS_SECTIONS = {1: "Ch1 · Network Core, Delay & Throughput", 11: "Ch1 · Protocol Layers & Network Security",
+                16: "Ch2 · Application Principles & the Web (HTTP)", 29: "Ch2 · E-mail & DNS",
+                35: "Ch2 · Video Streaming, CDN & Sockets", 39: "Uraian (Analisis)"}
+
+EAS_E1 = """Without a cache, browsers request 1.50 Mbps over a 1.54 Mbps access link, so access-link utilization is about 1.50/1.54 ≈ 0.97. At such high utilization, queueing delay at the access link becomes very large (minutes), so the average end-to-end delay is dominated by queueing.
+
+Option 1 (buy a 154 Mbps access link): utilization drops to 1.50/154 ≈ 0.0097, queueing delay becomes negligible, and the end-to-end delay is ≈ 2 s (Internet delay) + msecs. However, a faster access link is expensive.
+
+Option 2 (install a local web cache, e.g. hit rate 0.4): 40% of requests are served by the cache on the 1 Gbps LAN (msec delay). Only 60% go over the access link: 0.6 × 1.50 = 0.9 Mbps, so utilization = 0.9/1.54 ≈ 0.58, which gives low queueing delay. Average delay ≈ 0.6 × 2.01 s + 0.4 × (~msecs) ≈ 1.2 s.
+
+Conclusion: the web cache gives a LOWER average delay than the faster link (≈1.2 s vs ≈2 s) and is much cheaper, while also reducing traffic on the institution's access link."""
+
+EAS_E2 = """Non-persistent HTTP: at most one object is sent over each TCP connection, which is then closed. Each object needs 2 RTT (1 RTT to set up TCP + 1 RTT for the request and the start of the response) plus its transmission time, and the OS has overhead for every connection (browsers often open parallel connections to compensate).
+
+Persistent HTTP (HTTP/1.1): the server leaves the connection open, so later messages between the same client and server use the same connection; the client sends requests as soon as it meets a referenced object, so all referenced objects can take as little as one RTT.
+
+HTTP/1.1 still serves requests first-come-first-served (FCFS) over one connection, so a small object can wait behind a large one: head-of-line (HOL) blocking. HTTP/2 divides objects into frames and interleaves the transmission of frames (with client-specified priority and server push) to mitigate HOL blocking.
+
+HTTP/2 still runs over a single TCP connection, so recovering from a lost packet stalls all object transmissions, and security is added separately. HTTP/3 runs over QUIC over UDP, adding security and per-object error and congestion control, so a loss affects only one stream."""
+
+EAS = [
+ # ---- Section 1: Ch1 network core, delay & throughput
+ S("Using the one-hop example from the module: a packet of L = 10 Kbits is transmitted onto a link with rate R = 100 Mbps. What is the transmission delay?",
+   ["10 µs", "1 ms", "0.1 ms", "0.1 s"], 2,
+   "d_trans = L/R = 10,000 bits / 100,000,000 bps = 0.0001 s = 0.1 ms."),
+ T("A 12,000-bit packet travels from a source host through 2 store-and-forward routers to the destination, so it crosses 3 links. Every link has rate R = 1.5 Mbps. Ignoring propagation, queuing and processing delay, what is the end-to-end delay in milliseconds? (Number only.)",
+   ["24", "24 ms", "24ms", "0.024 s", "0.024"],
+   "Each link needs L/R = 12,000 / 1,500,000 = 8 ms. With store-and-forward, the whole packet must arrive before it is sent on, so 3 links × 8 ms = 24 ms."),
+ T("Two hosts are connected by a 2,500 km link and the signal propagates at s = 2.5 × 10^8 m/s. What is the propagation delay in milliseconds? (Number only.)",
+   ["10", "10 ms", "10ms", "0.01", "0.01 s"],
+   "d_prop = d/s = 2,500,000 m / 2.5 × 10^8 m/s = 0.01 s = 10 ms."),
+ S("Packets of L = 12,000 bits arrive at a router's output link at an average rate a = 100 packets/s. The link rate is R = 1 Mbps. What does the traffic intensity tell you?",
+   ["La/R = 0.012, so the queue is almost always empty",
+    "La/R = 1.2 > 1, so more work arrives than can be served and the average queueing delay grows without bound",
+    "La/R = 0.6, so the queueing delay is small but not zero",
+    "Traffic intensity cannot be computed without the propagation delay"], 1,
+   "La/R = 12,000 × 100 / 1,000,000 = 1.2. When La/R > 1, average queueing delay becomes infinite."),
+ S("Ten client-server connections share a backbone link of R = 10 Mbps fairly. Each server access link is Rs = 5 Mbps and each client access link is Rc = 2 Mbps. What is the end-to-end throughput of each connection?",
+   ["1 Mbps", "2 Mbps", "5 Mbps", "10 Mbps"], 0,
+   "Per-connection throughput = min(Rc, Rs, R/10) = min(2, 5, 1) = 1 Mbps; here the shared backbone is the bottleneck."),
+ M("Which statements comparing packet switching and circuit switching are TRUE, according to the module? (Select all that apply.)",
+   ["Packet switching is great for bursty data, because resources are shared and no call setup is needed",
+    "Circuit switching reserves end-to-end resources (dedicated, not shared) for a call, giving guaranteed performance",
+    "With packet switching, excessive congestion is possible, causing packet delay and loss",
+    "Packet switching reserves a fixed bandwidth for every user even when the user is idle",
+    "Circuit switching lets more users share a link than packet switching in the 1 Gbps / 100 Mbps example"], [0, 1, 2],
+   "In the module's example, circuit switching supports only 10 users, while packet switching supports 35 users with probability of more than 10 active at once below 0.0004."),
+ S("A 1 Gbps link is shared by users who each need 100 Mbps when active and are active 10% of the time. How many users can be supported with circuit switching?",
+   ["35", "100", "1", "10"], 3,
+   "Circuit switching must reserve 100 Mbps for every user: 1 Gbps / 100 Mbps = 10 users."),
+ MA("Match each component of nodal delay to its description.", [
+   ["d_proc (processing)", "Check for bit errors and determine the output link"],
+   ["d_queue (queueing)", "Time waiting at the output link, depends on the congestion level of the router"],
+   ["d_trans (transmission)", "L/R: time to push all bits of the packet into the link"],
+   ["d_prop (propagation)", "d/s: time for a bit to travel the length of the physical link"]]),
+ S("Why does packet loss occur at a router?",
+   ["Because the propagation speed of the link is too slow",
+    "Because a packet arrives at a queue (buffer) of finite capacity that is already full, so it is dropped",
+    "Because every packet that waits in a queue is automatically discarded",
+    "Because routers never retransmit packets"], 1,
+   "A lost packet may be retransmitted by the previous node, by the source end system, or not at all."),
+ S("Which component of nodal delay depends on the physical distance between two routers and NOT on the packet length?",
+   ["Transmission delay", "Queueing delay", "Propagation delay", "Processing delay"], 2,
+   "d_prop = d/s depends on link length d and propagation speed s; d_trans = L/R depends on packet length and link rate."),
+
+ # ---- Section 2: Ch1 layers & security
+ MA("Match each layer of the Internet protocol stack to an example of what works at that layer.", [
+   ["Application", "HTTP, SMTP, DNS: supporting network applications"],
+   ["Transport", "TCP, UDP: process-to-process data transfer"],
+   ["Network", "IP and routing protocols: routing datagrams from source to destination"],
+   ["Link", "Ethernet, 802.11 (WiFi): data transfer between neighboring network elements"],
+   ["Physical", "Bits \"on the wire\""]]),
+ S("In the module's encapsulation figure, up to which layer does a ROUTER process a packet?",
+   ["Only the physical layer", "The link layer", "The network layer", "The application layer"], 2,
+   "A link-layer switch processes the link and physical layers; a router processes the network, link and physical layers. Only end hosts implement all five layers."),
+ MA("Match each network security attack to its description.", [
+   ["Packet sniffing", "A promiscuous network interface reads/records all packets passing by, e.g. on broadcast media"],
+   ["IP spoofing", "Injecting packets with a false source address"],
+   ["Denial of Service (DoS)", "Overwhelming a server or bandwidth with bogus traffic so it becomes unavailable to legitimate users"]]),
+ M("According to the module, which are \"lines of defense\" against network attacks? (Select all that apply.)",
+   ["Authentication: proving you are who you say you are",
+    "Confidentiality via encryption",
+    "Integrity checks: digital signatures to prevent/detect tampering",
+    "Firewalls: middleboxes that filter incoming packets and detect/react to DoS attacks",
+    "Increasing the propagation speed of links"], [0, 1, 2, 3]),
+ S("Why does the Internet use a layered architecture?",
+   ["Layering removes the need for any headers",
+    "Layering guarantees that no packet is ever lost",
+    "Modularization eases maintenance and updating: a change in one layer's implementation is transparent to the rest of the system",
+    "Layering lets every layer implement every function, so duplication is avoided"], 2),
+
+ # ---- Section 3: Ch2 application principles & HTTP
+ S("Which property belongs to the peer-to-peer (P2P) architecture but NOT to the client-server paradigm?",
+   ["There is an always-on host with a permanent IP address",
+    "Self-scalability: new peers bring new service capacity as well as new service demands",
+    "Clients communicate directly with each other through the server only",
+    "Servers are usually located in data centers for scaling"], 1),
+ S("To receive messages, a process must have an identifier. What does this identifier consist of?",
+   ["Only the host's IP address", "Only the MAC address of the network card",
+    "The IP address of the host and the port number associated with the process", "The hostname and the name of the application"], 2,
+   "Many processes can run on the same host, so the IP address alone is not enough. Example: IP 128.119.245.12, port 80 for a web server."),
+ M("Which transport services might an application need, according to the module? (Select all that apply.)",
+   ["Data integrity (e.g. 100% reliable data transfer for file transfer)", "Throughput (some apps require a minimum amount)",
+    "Timing (e.g. low delay for Internet telephony and games)", "Security (encryption, data integrity)",
+    "Guaranteed zero propagation delay"], [0, 1, 2, 3]),
+ S("HTTP is described as \"stateless\". What does this mean?",
+   ["The server maintains no information about past client requests",
+    "HTTP messages do not have headers",
+    "HTTP does not use TCP",
+    "The client cannot send more than one request"], 0,
+   "Protocols that maintain state are complex: past history must be maintained and states must be reconciled if the server or client crashes."),
+ T("A web page consists of a base HTML file that references 10 small objects. Using NON-persistent HTTP with one connection at a time (no parallel connections) and ignoring transmission time, how many RTTs are needed to receive the base file and all 10 objects? (Number only.)",
+   ["22", "22 RTT", "22 rtt", "22RTT"],
+   "Non-persistent HTTP needs 2 RTT per object (1 RTT for TCP setup + 1 RTT for request/response). 11 objects × 2 RTT = 22 RTT."),
+ T("Same page (base file + 10 objects), but now with PERSISTENT HTTP where the client sends all object requests as soon as it parses the base file. Ignoring transmission time, how many RTTs are needed in total? (Number only.)",
+   ["3", "3 RTT", "3 rtt", "3RTT"],
+   "2 RTT for the TCP connection and base HTML, then as little as 1 RTT for all referenced objects over the same open connection: 3 RTT."),
+ MA("Match each HTTP response status code to its meaning.", [
+   ["200 OK", "Request succeeded, requested object later in this message"],
+   ["301 Moved Permanently", "Object moved, new location given in the Location: field"],
+   ["400 Bad Request", "Request message not understood by the server"],
+   ["404 Not Found", "Requested document not found on this server"],
+   ["505 HTTP Version Not Supported", "The server does not support the HTTP version used"]]),
+ S("In a conditional GET, the client includes the date of its cached copy. If that copy is still up to date, what does the server send back?",
+   ["HTTP/1.0 200 OK with the full object", "HTTP/1.0 304 Not Modified with no object",
+    "HTTP/1.0 301 Moved Permanently", "Nothing: the server silently ignores the request"], 1,
+   "The client sends If-modified-since: <date>. If the object has not changed, the response contains no object, which saves transmission delay and network resources."),
+ M("Which are the four components of cookie technology described in the module? (Select all that apply.)",
+   ["A cookie header line in the HTTP response message", "A cookie header line in the next HTTP request message",
+    "A cookie file kept on the user's host, managed by the browser", "A back-end database at the Web site",
+    "A cookie field inside the TCP header"], [0, 1, 2, 3]),
+ T("Caching example: access link 1.54 Mbps, browsers request 1.50 Mbps in total, and a local web cache has hit rate 0.5. What is the new access-link utilization? (Round to two decimals.)",
+   ["0.49", ".49", "0.487", "49%", "48.7%", "0,49"],
+   "Only 50% of requests use the access link: 0.5 × 1.50 = 0.75 Mbps. Utilization = 0.75 / 1.54 ≈ 0.49 (low queueing delay)."),
+ S("In the same caching example (hit rate 0.5, delay from origin servers ≈ 2.01 s, cache hits take only msecs), what is the approximate average end-to-end delay?",
+   ["About 2.0 s", "About 0.5 s", "About 1.0 s", "About 1.6 s"], 2,
+   "Average delay ≈ 0.5 × 2.01 s + 0.5 × (~msecs) ≈ 1.0 s, lower than buying a 154 Mbps link (≈2 s) and cheaper."),
+ S("How does HTTP/2 mitigate head-of-line (HOL) blocking?",
+   ["By opening a new TCP connection for every object",
+    "By dividing objects into frames and interleaving the transmission of frames",
+    "By switching from TCP to UDP", "By sending all objects strictly first-come-first-served"], 1,
+   "With HTTP/1.1, small objects can wait behind a large object (FCFS). HTTP/2 schedules frames so small objects are delivered quickly."),
+ S("Which protocol stack does HTTP/3 use?",
+   ["HTTP/3 over TLS over TCP", "HTTP/3 over QUIC over UDP", "HTTP/3 directly over IP", "HTTP/3 over SMTP"], 1,
+   "QUIC runs over UDP and provides reliability, congestion control, authentication and encryption; HTTP/3 adds per-object error and congestion control."),
+
+ # ---- Section 4: Ch2 e-mail & DNS
+ O("Alice sends an e-mail to Bob. Place the steps in the correct order.",
+   ["Alice uses her user agent (UA) to compose the message \"to\" bob@someschool.edu",
+    "Alice's UA sends the message to her mail server using SMTP; the message is placed in the message queue",
+    "The client side of SMTP at Alice's mail server opens a TCP connection with Bob's mail server",
+    "SMTP client sends Alice's message over the TCP connection",
+    "Bob's mail server places the message in Bob's mailbox",
+    "Bob invokes his user agent to read the message (e.g. using IMAP or HTTP)"], [3, 0, 5, 2, 4, 1]),
+ M("Which statements about SMTP are TRUE? (Select all that apply.)",
+   ["SMTP uses TCP to reliably transfer e-mail from client to server, on port 25",
+    "SMTP is a push protocol, while HTTP is a pull protocol",
+    "SMTP messages (header and body) must be in 7-bit ASCII",
+    "SMTP transfer has three phases: handshaking (greeting), transfer of messages, and closure",
+    "Bob uses SMTP to retrieve messages from his own mail server to his laptop"], [0, 1, 2, 3],
+   "Retrieving mail from the server uses an access protocol such as IMAP (or HTTP for webmail), not SMTP."),
+ S("How does an SMTP server determine the end of an e-mail message?",
+   ["It waits until the TCP connection times out", "It reads a length field in the header",
+    "It looks for the line containing only a period: CRLF.CRLF", "It counts exactly 1024 bytes"], 2),
+ MA("Match each DNS resource record type to what its value holds.", [
+   ["type=A", "name is a hostname, value is its IP address"],
+   ["type=NS", "name is a domain, value is the hostname of the authoritative name server for the domain"],
+   ["type=CNAME", "name is an alias, value is the canonical (real) name"],
+   ["type=MX", "value is the name of the mail server associated with the name"]]),
+ M("Why is DNS NOT centralized in a single server? (Select all that apply.)",
+   ["Single point of failure", "Huge traffic volume", "A distant centralized database means long delays for many clients",
+    "Maintenance", "Because DNS cannot run over UDP"], [0, 1, 2, 3],
+   "A: it doesn't scale. DNS is a distributed, hierarchical database instead."),
+ S("In an ITERATED DNS query, how do the contacted servers respond to the local DNS server?",
+   ["Each contacted server resolves the full name itself before replying",
+    "The contacted server replies with the name of the next server to contact (\"I don't know this name, but ask this server\")",
+    "The root server always returns the final IP address",
+    "The local DNS server is skipped entirely"], 1,
+   "In a recursive query, the burden of name resolution is put on the contacted server, which is a heavy load at upper levels of the hierarchy."),
+
+ # ---- Section 5: Ch2 video, CDN & sockets
+ S("In DASH (Dynamic Adaptive Streaming over HTTP), where is the \"intelligence\" that decides when to request a chunk, which encoding rate to request, and from which server?",
+   ["At the client", "At the DNS root server", "At the TCP layer of the router", "At the ISP's backbone"], 0,
+   "The server divides the video into chunks encoded at several rates and provides a manifest file; the client periodically estimates bandwidth and chooses chunks."),
+ S("Which CDN strategy pushes CDN servers deep into many access networks, close to users (used by Akamai)?",
+   ["Bring home", "Enter deep", "Single mega-server", "Peer-to-peer swarming"], 1,
+   "\"Bring home\" uses a smaller number (10's) of larger clusters in POPs near access networks (used by Limelight)."),
+ M("Which statements about socket programming are TRUE? (Select all that apply.)",
+   ["With UDP there is no handshaking before sending data",
+    "A UDP sender explicitly attaches the destination IP address and port number to each packet",
+    "When contacted by a client, a TCP server creates a new socket to communicate with that particular client",
+    "A TCP client must first establish a connection with the server process",
+    "A UDP server must call accept() before receiving any datagram"], [0, 1, 2, 3]),
+ S("Why can a TCP server talk with multiple clients at the same time on port 80?",
+   ["Each client must use a different server port",
+    "TCP uses only the destination port to choose the socket",
+    "The server creates a new connection socket for each client; source port numbers (and IP addresses) are used to distinguish the clients",
+    "The server handles only one client at a time and rejects the others"], 2),
+
+ # ---- Section 6: essays
+ E("Using the module's web caching example (1.54 Mbps access link, 1.50 Mbps average request rate, 2 s RTT to origin servers, 1 Gbps LAN), explain why the access link is the problem, and compare Option 1 (buy a 154 Mbps access link) with Option 2 (install a web cache with hit rate 0.4). Compute the utilization and the average delay for both options and state which option is better.", EAS_E1),
+ E("Explain the difference between non-persistent and persistent HTTP, then explain the head-of-line (HOL) blocking problem and how HTTP/2 and HTTP/3 address it.", EAS_E2),
+]

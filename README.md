@@ -5,7 +5,6 @@ Static site, tanpa dependency saat deploy.
 
 ## Fitur
 Tema terang/gelap (ikut setelan sistem, bisa diganti manual), progres per browser (localStorage), sinkron antar tab, pembaca modul PDF.
-- **Dua tampilan**: Klasik dan Liquid Glass (efek kaca WebGL2). Ganti lewat tombol tetesan di topbar atau menu Pengaturan; pilihan tersimpan di browser (`sjk-style`). `src/glass.js` dimuat hanya saat mode glass aktif; tanpa WebGL2 otomatis memakai kaca CSS (lite).
 - Hak cipta: © 2026 Simon (footer dan sidebar).
 
 ## Struktur
@@ -23,6 +22,7 @@ vercel.json                <- config Vercel (serve folder public/)
 ## Isi
 - Computer Networking Introduction (Part 1): 18 soal
 - Computer Networking Introduction (Part 2): 28 soal
+- Prediksi EAS: 40 soal campuran dari modul Chapter 1 & 2 (hitungan delay/throughput, HTTP & web caching, e-mail, DNS, CDN, socket, uraian). Panel modul otomatis berpindah ke Chapter 2 mulai soal 16.
 - Application Layer (Part 2): 26 soal (DNS, video streaming & CDN, P2P, socket programming); modul Chapter 2 (476 slide). Part 1 menyusul.
 - [E13] Transport Layer: 47 soal
 - Transport Layer: TCP: 60 soal
@@ -45,6 +45,10 @@ python3 build.py
 git add -A && git commit -m "update soal" && git push
 ```
 Vercel otomatis deploy ulang setiap push ke `main` (hasil ada di link yang sama).
+
+**Penampil modul:** default memakai penampil Google (pilih "Bawaan" di Pengaturan untuk pembaca PDF sendiri dengan lompat halaman, zoom, dan pencarian). Kalau entri modul di `build.py` punya `drive="<ID file Google Drive>"`, modul ditampilkan lewat Google Drive (`drive.google.com/file/d/<ID>/preview`; file harus dibagikan "Siapa saja yang memiliki link"). Tanpa `drive`, dipakai Google Docs Viewer dengan URL PDF di situs ini (hanya berfungsi di situs yang sudah online, bukan di localhost).
+
+**Pengaturan lain:** tema terang/gelap dan animasi (aktif/mati) di menu ⚙ topbar atau bagian Pengaturan di sidebar; tersimpan per browser (`sjk-theme`, `sjk-anim`, `sjk-viewer`).
 
 **Tambah modul PDF baru:** taruh file di `public/modul/`, tambahkan satu entri di daftar `MODULES` dalam `build.py`
 (`id`, `title`, `desc`, `file`, `pages`, dan `quiz`/`quiz2` kalau ingin ada tombol ke kuis terkait), lalu `python3 build.py` dan push.
