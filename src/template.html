@@ -385,14 +385,43 @@ select.filled{border-color:#9cc9f5;background:#f6fbff}
 
 /* ---------- SIDEBAR COLLAPSIBLE ---------- */
 .collapse-btn{display:grid}
-html.side-collapsed .side{display:none}
+@media (min-width:861px){
+  .side{transition:width .34s cubic-bezier(.2,.8,.2,1),flex-basis .34s cubic-bezier(.2,.8,.2,1),padding .34s cubic-bezier(.2,.8,.2,1),opacity .26s ease,border-width .34s,margin .34s}
+  .side>*{min-width:236px}
+  html.side-collapsed .side{width:0;flex-basis:0;padding-left:0;padding-right:0;opacity:0;overflow:hidden;border-right-width:0;pointer-events:none}
+  html[data-style="glass"].side-collapsed .side{margin-right:-14px;border-width:0}
+}
 html.side-collapsed .collapse-btn{color:var(--blue);border-color:var(--blue-ring)}
-@media (max-width:860px){ .collapse-btn{display:none!important} html.side-collapsed .side{display:flex} }
+@media (max-width:860px){ .collapse-btn{display:none!important} }
 /* ---------- MODUL DI SAMPING (dock) ---------- */
 :root{--dockw:0px}
-.dock{position:fixed;top:0;right:0;bottom:0;width:var(--dw,480px);z-index:35;display:none;flex-direction:column;background:var(--surface);border-left:1px solid var(--line);box-shadow:var(--shadow-lg)}
-html.dock-open:not(.dock-off) .dock{display:flex}
+.dock{position:fixed;top:0;right:0;bottom:0;width:var(--dw,480px);z-index:35;display:flex;flex-direction:column;background:var(--surface);border-left:1px solid var(--line);box-shadow:var(--shadow-lg);
+  visibility:hidden;opacity:0;transform:translateX(56px) scale(.985);transform-origin:right center;pointer-events:none;
+  transition:transform .42s cubic-bezier(.2,.9,.25,1),opacity .28s ease,visibility 0s linear .42s,width .32s cubic-bezier(.2,.8,.2,1)}
+html.dock-open:not(.dock-off) .dock{visibility:visible;opacity:1;transform:none;pointer-events:auto;transition:transform .42s cubic-bezier(.2,.9,.25,1),opacity .28s ease,visibility 0s,width .32s cubic-bezier(.2,.8,.2,1)}
+.app{transition:padding-right .38s cubic-bezier(.2,.8,.2,1)}
 html.dock-open:not(.dock-off) .app{padding-right:var(--dw,480px)}
+html.dk-drag .dock,html.dk-drag .app,html.dk-drag .side{transition:none!important}
+/* isi panel muncul berurutan saat dibuka */
+.dock .dk-h,.dock .dk-bar,.dock .dk-view{opacity:0;transform:translateY(8px);transition:opacity .35s ease,transform .45s cubic-bezier(.2,.9,.25,1)}
+html.dock-open:not(.dock-off) .dock .dk-h{opacity:1;transform:none;transition-delay:.10s}
+html.dock-open:not(.dock-off) .dock .dk-bar{opacity:1;transform:none;transition-delay:.16s}
+html.dock-open:not(.dock-off) .dock .dk-bar+.dk-bar{transition-delay:.20s}
+html.dock-open:not(.dock-off) .dock .dk-view{opacity:1;transform:none;transition-delay:.24s}
+.dock .btn{transition:transform .14s ease,background .2s,border-color .2s}
+.dock .btn:active:not(:disabled){transform:scale(.9)}
+.dock .dk-split .btn.on{background:var(--blue-soft);color:var(--blue)}
+.spin{display:inline-block;width:26px;height:26px;border:3px solid var(--blue-ring);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;margin-bottom:8px}
+/* halaman: kerangka berkilau -> kanvas muncul halus */
+.dock .dk-pg:not(.ready){background:linear-gradient(100deg,#eef0f5 30%,#fafbfd 50%,#eef0f5 70%);background-size:220% 100%;animation:dkShim 1.5s linear infinite}
+.dock .dk-pg.ready canvas{animation:dkIn .45s cubic-bezier(.2,.8,.2,1) both}
+.dock .dk-pg.ready::before{opacity:0}
+.dock .dk-res .it{animation:dkUp .3s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*28ms)}
+.textLayer span.now{animation:dkPulse 1.3s ease-out 1}
+@keyframes dkShim{from{background-position:120% 0}to{background-position:-120% 0}}
+@keyframes dkIn{from{opacity:0;transform:scale(.992)}to{opacity:1;transform:none}}
+@keyframes dkUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes dkPulse{0%{box-shadow:0 0 0 0 rgba(255,170,0,.85);background:rgba(255,150,0,.85)}60%{box-shadow:0 0 0 9px rgba(255,170,0,0)}100%{background:rgba(255,190,0,.5)}}
 html.dock-open:not(.dock-off) .quiz{grid-template-columns:1fr}
 html.dock-open:not(.dock-off) .panel{position:static}
 .dock .dk-h{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -408,8 +437,17 @@ html.dock-open:not(.dock-off) .panel{position:static}
 .dock .dk-res .it:hover{background:var(--surface-3)}
 .dock .dk-res .it b{margin-right:8px;color:var(--blue)}
 .dock .dk-res mark{background:var(--amber-soft);color:inherit;border-radius:3px}
-.dock .dk-view{flex:1;overflow:auto;padding:10px;text-align:center;background:var(--surface-3)}
-.dock .dk-view canvas{display:inline-block;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.2);border-radius:4px;max-width:none}
+.dock .dk-view{flex:1;overflow:auto;padding:10px;text-align:center;background:var(--surface-3);position:relative;overscroll-behavior:contain;scroll-behavior:auto}
+.dock .dk-pages{width:max-content;margin:0 auto}
+.dock .dk-pg{position:relative;margin:0 auto 12px;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.2);border-radius:4px;overflow:hidden;text-align:left}
+.dock .dk-pg canvas{display:block}
+.dock .dk-pg::before{content:attr(data-n);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:30px;font-weight:800;color:rgba(0,0,0,.08)}
+.dock .dk-sbar .dk-q{flex:1}
+.dock .dk-res .it.cur{background:var(--blue-soft)}
+.textLayer{position:absolute;inset:0;overflow:clip;line-height:1;text-align:initial;forced-color-adjust:none;transform-origin:0 0;z-index:1;width:100%;height:100%}
+.textLayer :is(span,br){color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0 0}
+.textLayer span.hl{background:rgba(255,190,0,.5);border-radius:2px;color:transparent}
+.textLayer ::selection{background:rgba(37,99,235,.35)}
 .dock .dk-view .ld{padding:70px 0;color:var(--muted)}
 .dock .dk-split{display:inline-flex;gap:0}
 .dock .dk-split .btn{padding:6px 9px;font-size:12px;border-radius:0}
@@ -949,13 +987,27 @@ function modul(id, pg){
   $("rQ").onkeydown = e=>{ if(e.key==="Enter") rSearch(e.target.value); };
   loadPdf(R);
 }
+/* satu pemuat PDF bersama (pembaca halaman penuh, panel samping, dan preload): tiap modul hanya dimuat sekali */
+function getModDoc(id){
+  const c = pdfCache[id] || (pdfCache[id] = {texts: {}});
+  if(!c.p){
+    const m = MODULES.find(x=>x.id===id);
+    c.p = (async()=>{
+      if(!pdfLib){
+        pdfLib = await import("./vendor/pdfjs/pdf.min.mjs");
+        pdfLib.GlobalWorkerOptions.workerSrc = new URL("./vendor/pdfjs/pdf.worker.min.mjs", location.href).href;
+      }
+      c.doc = await pdfLib.getDocument({url: new URL(m.file, location.href).href, wasmUrl: new URL("./vendor/pdfjs/wasm/", location.href).href}).promise;
+      const v = (await c.doc.getPage(1)).getViewport({scale:1}); c.aspect = v.height / v.width;
+      return c;
+    })();
+    c.p.catch(()=>{ c.p = null; });
+  }
+  return c.p;
+}
 async function loadPdf(r){
   try{
-    if(!pdfLib){
-      pdfLib = await import("./vendor/pdfjs/pdf.min.mjs");
-      pdfLib.GlobalWorkerOptions.workerSrc = new URL("./vendor/pdfjs/pdf.worker.min.mjs", location.href).href;
-    }
-    if(!pdfCache[r.id]) pdfCache[r.id] = {doc: await pdfLib.getDocument({url: new URL(r.m.file, location.href).href, wasmUrl: new URL("./vendor/pdfjs/wasm/", location.href).href}).promise, texts: {}};
+    await getModDoc(r.id);
     if(r.dead) return;
     r.doc = pdfCache[r.id].doc; r.n = r.doc.numPages;
     rDraw();
@@ -1024,15 +1076,16 @@ function route(r){
   clearInterval(timerInt);
   const [p, a, pg] = r.split(":");
   readerOff();
+  document.documentElement.classList.toggle("dock-off", !(p==="quiz"||p==="result"||p==="key"));
   document.querySelectorAll(".nav-item[data-go]").forEach(b=>{
     const g=b.dataset.go; b.classList.toggle("active", g===r || (p==="quiz"&&g==="quiz:"+a) || (p==="result"&&g==="quiz:"+a) || (p==="key"&&g==="key") || (p==="modul"&&g==="modul"));
   });
-  document.documentElement.classList.toggle("dock-off", p==="modul");
   if(p==="quiz" && DATA[a]) quiz(a);
   else if(p==="result" && DATA[a]) result(a);
   else if(p==="key") key(a);
   else if(p==="modul") modul(a, pg);
   else home();
+  if(typeof dockAuto==="function") dockAuto((p==="quiz"||p==="result") && DATA[a] ? a : null);
   const T = DATA[a] ? DATA[a].title : "";
   if(p==="quiz" && DATA[a]) setCrumbs(["Kuis Latihan", T]);
   else if(p==="result" && DATA[a]) setCrumbs(["Kuis Latihan", T, "Hasil"]);
@@ -1054,42 +1107,72 @@ document.getElementById("themeNav").onclick = ()=>setTheme(curTheme()==="dark"?"
 try{ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e=>{ let saved=null; try{ saved=localStorage.getItem("sjk-theme"); }catch(_){} if(!saved){ document.documentElement.setAttribute("data-theme", e.matches?"dark":"light"); syncThemeUi(); } }); }catch(e){}
 syncThemeUi();
 
-/* ---------- MODUL DI SAMPING (dock): baca modul sambil mengerjakan soal ---------- */
-const dockSt = Object.assign({open:false, w:480, id:null, zoom:1}, store.get("sjk-dock", {}));
-let DK = null, dkEl = null, dkTok = 0;
-const dkSave = ()=>store.set("sjk-dock", {open:dockSt.open, w:dockSt.w, id:dockSt.id, zoom:dockSt.zoom});
+/* ---------- MODUL DI SAMPING (dock): baca modul sambil mengerjakan soal ----------
+   Modul tampil sebagai satu gulungan panjang (scroll kontinu), halaman dirender malas.
+   Setiap halaman punya text layer, jadi teks bisa diseleksi dan disorot hasil pencarian.
+   Ctrl+F saat kursor di atas panel modul = cari di seluruh modul; di luar panel = pencarian bawaan browser.
+   Scroll roda/keyboard mengikuti posisi kursor: di panel modul -> modul, di area kuis -> kuis. */
+const dockSt = Object.assign({open:false, w:480, id:null, zoom:1, auto:true}, store.get("sjk-dock", {}));
+let DK = null, dkEl = null, dkHover = false, dkRaf = 0, dkSaveT = 0, lastAutoQz = null;
+const dkMods = {};   // id modul -> state (halaman, scroll, zoom, pencarian) yang tetap hidup walau panel ditutup / kuis diganti
+const dkSave = ()=>store.set("sjk-dock", {open:dockSt.open, w:dockSt.w, id:dockSt.id, zoom:dockSt.zoom, auto:dockSt.auto});
+const dkq = i=>document.getElementById(i);
 function dockBuild(){
   if(dkEl) return dkEl;
   dkEl = document.createElement("aside"); dkEl.className = "dock"; dkEl.id = "dock"; dkEl.setAttribute("aria-label","Modul di samping");
-  dkEl.innerHTML = `<div class="dk-grip" id="dkGrip" title="Geser untuk mengubah lebar"></div>
+  dkEl.innerHTML = `<div class="dk-grip" id="dkGrip" title="Geser untuk mengubah lebar (klik dua kali = 50:50)"></div>
   <div class="dk-h"><select id="dkSel" aria-label="Pilih modul">${MODULES.map(m=>`<option value="${m.id}">${esc(m.title)}</option>`).join("")}</select><span class="dk-split" role="group" aria-label="Pembagian layar"><button class="btn" data-p="30" title="Modul 30% layar">30</button><button class="btn" data-p="50" title="Bagi 50 : 50">50</button><button class="btn" data-p="70" title="Modul 70% layar">70</button></span><button class="btn" id="dkFull" title="Buka di halaman penuh">↗</button><button class="btn" id="dkClose" title="Tutup panel">✕</button></div>
-  <div class="dk-bar"><button class="btn" id="dkPrev">←</button><input type="number" id="dkNum" min="1" value="1"><span class="pg" id="dkTot">/ 1</span><button class="btn" id="dkNext">→</button><input type="range" id="dkRange" min="1" max="1" value="1"><button class="btn" id="dkZm" title="Perkecil">−</button><span class="pg" id="dkZv">100%</span><button class="btn" id="dkZp" title="Perbesar">+</button><input class="dk-q" id="dkQ" placeholder="Cari kata…"></div>
+  <div class="dk-bar"><button class="btn" id="dkPrev" title="Halaman sebelumnya">←</button><input type="number" id="dkNum" min="1" value="1"><span class="pg" id="dkTot">/ 1</span><button class="btn" id="dkNext" title="Halaman berikutnya">→</button><input type="range" id="dkRange" min="1" max="1" value="1"><button class="btn" id="dkZm" title="Perkecil">−</button><span class="pg" id="dkZv">100%</span><button class="btn" id="dkZp" title="Perbesar">+</button></div>
+  <div class="dk-bar dk-sbar"><input class="dk-q" id="dkQ" placeholder="Cari di modul… (Ctrl+F)"><button class="btn" id="dkHp" title="Hasil sebelumnya (Shift+Enter)">↑</button><button class="btn" id="dkHn" title="Hasil berikutnya (Enter)">↓</button><span class="pg" id="dkCnt"></span></div>
   <div class="dk-res" id="dkRes"></div>
-  <div class="dk-view" id="dkView"><div class="ld"><i style="display:inline-block;width:26px;height:26px;border:3px solid var(--blue-ring);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite"></i><br>Memuat modul…</div></div>`;
+  <div class="dk-view" id="dkView" tabindex="-1"><div class="ld" id="dkLd"><i class="spin"></i><br>Memuat modul…</div></div>`;
   document.body.appendChild(dkEl);
-  const $ = i=>document.getElementById(i);
-  $("dkSel").onchange = e=>dockLoad(e.target.value);
-  $("dkClose").onclick = ()=>dockClose();
+  dkq("dkSel").onchange = e=>dockLoad(e.target.value);
+  dkq("dkClose").onclick = ()=>dockClose(true);
+  dkq("dkFull").onclick = ()=>{ const id = dockSt.id, pg = DK ? DK.page : 1; dockClose(false); go("modul:"+id+":"+pg); };
   dkEl.querySelectorAll(".dk-split .btn").forEach(b=>b.onclick=()=>dockShare(+b.dataset.p/100));
-  $("dkGrip").ondblclick = ()=>dockShare(.5);
-  $("dkFull").onclick = ()=>{ const id = dockSt.id, pg = DK ? DK.page : 1; dockClose(); go("modul:"+id+":"+pg); };
-  $("dkPrev").onclick = ()=>dkGo(DK.page-1); $("dkNext").onclick = ()=>dkGo(DK.page+1);
-  $("dkNum").onchange = e=>dkGo(+e.target.value||1);
-  $("dkRange").oninput = e=>{ $("dkNum").value = e.target.value; }; $("dkRange").onchange = e=>dkGo(+e.target.value);
-  $("dkZm").onclick = ()=>dkZoom(-.25); $("dkZp").onclick = ()=>dkZoom(.25);
-  $("dkQ").onkeydown = e=>{ if(e.key==="Enter") dkSearch(e.target.value); };
-  $("dkRes").onclick = e=>{ const it = e.target.closest(".it[data-n]"); if(it){ dkGo(+it.dataset.n); } };
+  dkq("dkGrip").ondblclick = ()=>dockShare(.5);
+  dkq("dkPrev").onclick = ()=>dkGo((DK?DK.page:1)-1); dkq("dkNext").onclick = ()=>dkGo((DK?DK.page:1)+1);
+  dkq("dkNum").onchange = e=>dkGo(+e.target.value||1);
+  dkq("dkRange").oninput = e=>{ dkq("dkNum").value = e.target.value; }; dkq("dkRange").onchange = e=>dkGo(+e.target.value);
+  dkq("dkZm").onclick = ()=>dkZoom(-.25); dkq("dkZp").onclick = ()=>dkZoom(.25);
+  dkq("dkQ").onkeydown = e=>{
+    if(e.key==="Enter"){ e.preventDefault(); const v = e.target.value.trim(); if(DK && DK.hits && DK.q===v.toLowerCase() && DK.hits.length) dkHit(DK.hi + (e.shiftKey?-1:1)); else dkSearch(v); }
+    else if(e.key==="Escape"){ e.target.value = ""; dkSearch(""); e.target.blur(); }
+  };
+  dkq("dkHp").onclick = ()=>DK && DK.hits && dkHit(DK.hi-1); dkq("dkHn").onclick = ()=>DK && DK.hits && dkHit(DK.hi+1);
+  dkq("dkRes").onclick = e=>{ const it = e.target.closest(".it[data-i]"); if(it) dkHit(+it.dataset.i); };
+  const host = dkq("dkView"); host.addEventListener("scroll", dkSched, {passive:true});
+  dkEl.addEventListener("pointerenter", ()=>dkHover = true); dkEl.addEventListener("pointerleave", ()=>dkHover = false);
   // geser lebar panel
-  const grip = $("dkGrip");
-  grip.onpointerdown = e=>{ e.preventDefault(); grip.setPointerCapture(e.pointerId); const mv = ev=>setDockW(window.innerWidth - ev.clientX - (document.documentElement.dataset.style==="glass"?14:0)); const up = ()=>{ grip.removeEventListener("pointermove",mv); grip.removeEventListener("pointerup",up); dkSave(); dkRedraw(); }; grip.addEventListener("pointermove",mv); grip.addEventListener("pointerup",up); };
-  window.addEventListener("resize", ()=>{ clearTimeout(dkEl._rz); dkEl._rz = setTimeout(dkRedraw, 200); });
+  const grip = dkq("dkGrip");
+  grip.onpointerdown = e=>{ e.preventDefault(); grip.setPointerCapture(e.pointerId); document.documentElement.classList.add("dk-drag"); const mv = ev=>setDockW(window.innerWidth - ev.clientX - (document.documentElement.dataset.style==="glass"?14:0)); const up = ()=>{ document.documentElement.classList.remove("dk-drag"); grip.removeEventListener("pointermove",mv); grip.removeEventListener("pointerup",up); dkSave(); dkRelayout(); }; grip.addEventListener("pointermove",mv); grip.addEventListener("pointerup",up); };
+  window.addEventListener("resize", ()=>{ clearTimeout(dkEl._rz); dkEl._rz = setTimeout(dkRelayout, 200); });
   return dkEl;
 }
+/* Ctrl+F dan tombol scroll mengikuti posisi kursor */
+window.addEventListener("keydown", e=>{
+  if(!dockSt.open || !DK || !dkEl || document.documentElement.classList.contains("dock-off")) return;
+  const over = dkHover, tag = (e.target.tagName||"");
+  if((e.ctrlKey||e.metaKey) && !e.altKey && e.key.toLowerCase()==="f" && over){ e.preventDefault(); const q = dkq("dkQ"); q.focus(); q.select(); return; }
+  if(/INPUT|TEXTAREA|SELECT|BUTTON/.test(tag) || e.ctrlKey || e.metaKey || e.altKey) return;
+  const keys = {ArrowDown:1, ArrowUp:-1, PageDown:2, PageUp:-2, " ":2, Home:3, End:4};
+  if(!(e.key in keys)) return;
+  const inDock = dkEl.contains(document.activeElement);
+  if(!over && !inDock) return;                       // fokus & kursor di area kuis -> perilaku bawaan (scroll kuis)
+  e.preventDefault();
+  const sc = over ? dkq("dkView") : null, k = keys[e.key], sh = e.key===" " && e.shiftKey ? -1 : 1;
+  const el = sc || document.scrollingElement, vh = sc ? sc.clientHeight : window.innerHeight;
+  if(k===1||k===-1) el.scrollBy({top:k*70});
+  else if(k===2||k===-2) el.scrollBy({top:(k>0?1:-1)*sh*vh*.9});
+  else if(k===3) el.scrollTo({top:0}); else el.scrollTo({top:el.scrollHeight});
+});
 function setDockW(w){ dockSt.w = Math.max(320, Math.min(Math.round(window.innerWidth*.8), Math.round(w))); document.documentElement.style.setProperty("--dw", dockSt.w+"px"); }
 function dockHalf(){ dockShare(.5); }
 function dockShare(f){
   const sideW = (document.documentElement.classList.contains("side-collapsed") || window.innerWidth<=860) ? 0 : 264, glass = document.documentElement.dataset.style==="glass" ? 28 : 0;
-  setDockW((window.innerWidth - sideW - glass)*f); dkSave(); dkRedraw();
+  setDockW((window.innerWidth - sideW - glass)*f); dkSave(); setTimeout(dkRelayout, 360);
+  const pc = Math.round(f*100); dkEl && dkEl.querySelectorAll('.dk-split .btn').forEach(b=>b.classList.toggle('on', +b.dataset.p===pc));
 }
 function dockSync(){ const on = dockSt.open; document.documentElement.classList.toggle("dock-open", on); const b = document.getElementById("dockBtn"); if(b) b.classList.toggle("dock-btn-on", on); }
 function routeModule(){ const [p,a] = location.hash.slice(1).split(":"); return (p==="quiz"||p==="result") && DATA[a] && DATA[a].module ? DATA[a].module : null; }
@@ -1098,72 +1181,168 @@ function dockOpen(id){
   id = id || dockSt.id || MODULES[0].id; if(!MODULES.find(m=>m.id===id)) id = MODULES[0].id;
   dockSt.open = true; dkSave(); dockSync(); dockLoad(id);
 }
-function dockClose(){ dockSt.open = false; dkSave(); dockSync(); if(DK){ DK.dead = true; try{ DK.task && DK.task.cancel(); }catch(e){} DK = null; } }
-function dockToggle(id){ if(dockSt.open && (!id || id===dockSt.id)) dockClose(); else dockOpen(id || routeModule()); }
+function dockClose(byUser){ dockSt.open = false; if(byUser) dockSt.auto = false; dkSave(); dockSync(); dkHover = false; }   // panel hanya disembunyikan: state & halaman tetap di memori
+function dockToggle(id){ if(dockSt.open && (!id || id===dockSt.id)) dockClose(true); else { dockSt.auto = true; dockOpen(id || routeModule()); } }
+/* dipanggil tiap pindah rute: buka otomatis saat masuk kuis & ikuti modul kuisnya */
+function dockAuto(qz){
+  if(qz===lastAutoQz) return; lastAutoQz = qz;
+  if(!dockSt.auto) return;
+  const mid = routeModule();
+  if(!dockSt.open) dockOpen(mid); else if(mid && mid!==dockSt.id) dockLoad(mid);
+}
+function dkNewState(m){ return {m, id:m.id, page: Math.max(1, Math.min(m.pages, modState(m.id).page||1)), n: m.pages, doc:null, dead:false, zoom:dockSt.zoom, rend:new Map(), divs:[], aspect:.5625, q:"", qRaw:"", hits:null, hi:0, box:null, scroll:0, hostW:0, resHTML:"", resShown:false, cnt:""}; }
 async function dockLoad(id){
   const m = MODULES.find(x=>x.id===id); if(!m) return;
-  if(DK){ DK.dead = true; try{ DK.task && DK.task.cancel(); }catch(e){} }
   dockSt.id = id; dkSave();
-  const ms = modState(id);
-  DK = {m, id, page: Math.max(1, Math.min(m.pages, ms.page||1)), n: m.pages, doc: null, task: null, dead: false, token: 0, zoom: dockSt.zoom};
-  const $ = i=>document.getElementById(i); $("dkSel").value = id; $("dkRes").style.display = "none"; $("dkQ").value = "";
-  $("dkTot").textContent = "/ "+m.pages; $("dkRange").max = m.pages; $("dkNum").max = m.pages;
-  $("dkView").innerHTML = `<div class="ld">Memuat modul…</div>`;
-  const r = DK;
+  const r = dkMods[id] || (dkMods[id] = dkNewState(m));
+  if(DK && DK!==r) DK.scroll = dkq("dkView").scrollTop;
+  DK = r; dkq("dkSel").value = id;
+  dkq("dkTot").textContent = "/ "+m.pages; dkq("dkRange").max = m.pages; dkq("dkNum").max = m.pages;
+  if(r.doc){ dkShow(r); return; }                               // sudah pernah dimuat -> tampil langsung
+  dkShow(r);
   try{
-    if(!pdfLib){
-      pdfLib = await import("./vendor/pdfjs/pdf.min.mjs");
-      pdfLib.GlobalWorkerOptions.workerSrc = new URL("./vendor/pdfjs/pdf.worker.min.mjs", location.href).href;
-    }
-    if(!pdfCache[id]) pdfCache[id] = {doc: await pdfLib.getDocument({url: new URL(m.file, location.href).href, wasmUrl: new URL("./vendor/pdfjs/wasm/", location.href).href}).promise, texts: {}};
-    if(r.dead) return;
-    r.doc = pdfCache[id].doc; r.n = r.doc.numPages; dkDraw();
+    const c = await getModDoc(id); if(r.dead) return;
+    r.doc = c.doc; r.n = r.doc.numPages; r.aspect = c.aspect;
+    if(DK===r) dkLayout(r.page);
   }catch(err){
-    console.warn("pdf.js (dock) gagal", err); if(r.dead) return;
-    $("dkView").innerHTML = `<iframe src="${m.file}#page=${r.page}" style="width:100%;height:100%;min-height:60vh;border:0;background:#fff;border-radius:6px"></iframe>`;
+    console.warn("pdf.js (dock) gagal", err); if(r.dead || DK!==r) return;
+    dkq("dkLd").hidden = true; dkq("dkView").insertAdjacentHTML("beforeend", `<iframe class="dk-if" src="${m.file}#page=${r.page}" style="width:100%;height:100%;min-height:60vh;border:0;background:#fff;border-radius:6px"></iframe>`);
   }
 }
-function dkGo(n){ if(!DK) return; n = Math.max(1, Math.min(DK.n, Math.round(n)||1)); if(n===DK.page && DK.drawn) return; DK.page = n; dkDraw(); document.getElementById("dkView").scrollTo({top:0}); }
-function dkZoom(d){ if(!DK) return; DK.zoom = dockSt.zoom = Math.max(.5, Math.min(3, Math.round((DK.zoom+d)*100)/100)); dkSave(); dkDraw(); }
-function dkRedraw(){ if(DK && DK.doc && dockSt.open) dkDraw(); }
-async function dkDraw(){
-  if(!DK || !DK.doc) return;
-  const r = DK, tok = ++r.token, $ = i=>document.getElementById(i);
-  const ms = modState(r.id); ms.page = r.page; modSave();
-  $("dkNum").value = r.page; $("dkRange").value = r.page; $("dkTot").textContent = "/ "+r.n; $("dkZv").textContent = Math.round(r.zoom*100)+"%";
-  $("dkPrev").disabled = r.page<=1; $("dkNext").disabled = r.page>=r.n;
-  const page = await r.doc.getPage(r.page); if(r.dead || tok!==r.token) return;
-  const host = $("dkView"), avail = Math.max(240, host.clientWidth - 20);
-  const base = page.getViewport({scale:1}), scale = (avail*r.zoom)/base.width, dpr = Math.min(2, window.devicePixelRatio||1);
-  const vp = page.getViewport({scale: scale*dpr});
-  const cv = document.createElement("canvas"); cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
-  cv.style.width = Math.floor(vp.width/dpr)+"px"; cv.style.height = Math.floor(vp.height/dpr)+"px";
-  try{ r.task && r.task.cancel(); }catch(e){}
-  r.task = page.render({canvasContext: cv.getContext("2d"), viewport: vp});
-  try{ await r.task.promise; }catch(e){ return; }
-  if(r.dead || tok!==r.token) return;
-  cv.className = "fresh"; r.drawn = true; host.innerHTML = ""; host.appendChild(cv);
-  if(r.page < r.n) r.doc.getPage(r.page+1).catch(()=>{});
+/* tampilkan state satu modul (sembunyikan yang lain), pulihkan scroll, pencarian, dan kontrol */
+function dkShow(r){
+  const host = dkq("dkView");
+  host.querySelectorAll(".dk-pages").forEach(b=>b.hidden = b!==r.box);
+  host.querySelectorAll(".dk-if").forEach(x=>x.remove());
+  dkq("dkLd").hidden = !!r.box;
+  dkq("dkQ").value = r.qRaw||""; dkq("dkCnt").textContent = r.cnt||"";
+  const res = dkq("dkRes"); res.innerHTML = r.resHTML||""; res.style.display = r.resShown ? "block" : "none";
+  dkq("dkZv").textContent = Math.round(r.zoom*100)+"%";
+  dkq("dkNum").value = r.page; dkq("dkRange").value = r.page;
+  if(r.doc && r.box){
+    if(Math.abs((r.hostW||0) - host.clientWidth) > 8) dkLayout(r.page);
+    else { host.scrollTop = r.scroll; dkUpdate(); }
+  }
+}
+/* tata letak: satu div per halaman (tinggi tetap), isi dirender saat mendekati layar */
+function dkLayout(goPage){
+  const r = DK; if(!r || !r.doc) return;
+  r.rend.forEach(s=>{ try{ s.task && s.task.cancel(); }catch(e){} }); r.rend.clear();
+  const host = dkq("dkView"), avail = Math.max(220, host.clientWidth - 24);
+  r.hostW = host.clientWidth; r.w = Math.floor(avail * r.zoom); r.h = Math.round(r.w * r.aspect);
+  if(r.box) r.box.remove();
+  const box = document.createElement("div"); box.className = "dk-pages"; r.divs = [];
+  for(let n=1;n<=r.n;n++){ const d = document.createElement("div"); d.className = "dk-pg"; d.dataset.n = n; d.style.width = r.w+"px"; d.style.height = r.h+"px"; box.appendChild(d); r.divs.push(d); }
+  r.box = box; host.querySelectorAll(".dk-pages").forEach(b=>b.hidden = true);
+  host.appendChild(box); dkq("dkLd").hidden = true;
+  dkq("dkZv").textContent = Math.round(r.zoom*100)+"%";
+  host.scrollTop = r.divs[Math.max(0,Math.min(r.n,goPage||1)-1)].offsetTop - 6;
+  dkUpdate();
+}
+function dkRelayout(){ if(DK && DK.doc && dockSt.open) dkLayout(DK.page); }
+function dkSched(){ if(dkRaf) return; dkRaf = requestAnimationFrame(()=>{ dkRaf = 0; dkUpdate(); }); }
+function dkPageAt(y){            // binary search halaman yang memuat posisi y (koordinat dkView)
+  const d = DK.divs; let lo = 0, hi = d.length-1;
+  while(lo<hi){ const mid = (lo+hi+1)>>1; if(d[mid].offsetTop <= y) lo = mid; else hi = mid-1; }
+  return lo+1;
+}
+function dkUpdate(){
+  const r = DK; if(!r || !r.doc || !r.divs.length || !dockSt.open || document.documentElement.classList.contains("dock-off")) return;
+  const host = dkq("dkView"), top = host.scrollTop, vh = host.clientHeight; r.scroll = top;
+  const cur = dkPageAt(top + vh*.25), first = dkPageAt(Math.max(0, top - vh*.6)), last = dkPageAt(top + vh*1.6);
+  if(cur !== r.page){ r.page = cur; clearTimeout(dkSaveT); dkSaveT = setTimeout(()=>{ modState(r.id).page = r.page; modSave(); }, 400); }
+  dkq("dkNum").value = r.page; dkq("dkRange").value = r.page; dkq("dkPrev").disabled = r.page<=1; dkq("dkNext").disabled = r.page>=r.n;
+  for(let n=first;n<=last;n++) dkRender(n);
+  // buang halaman yang jauh (hemat memori)
+  r.rend.forEach((s,n)=>{ if(n < first-5 || n > last+5){ try{ s.task && s.task.cancel(); }catch(e){} const d = r.divs[n-1]; if(d) d.innerHTML = ""; r.rend.delete(n); } });
+}
+async function dkRender(n){
+  const r = DK; if(!r || r.rend.has(n)) return;
+  const slot = {}; r.rend.set(n, slot);
+  try{
+    const page = await r.doc.getPage(n); if(r.dead || r.rend.get(n)!==slot) return;
+    const base = page.getViewport({scale:1}), scale = r.w / base.width, dpr = Math.min(2, window.devicePixelRatio||1);
+    const div = r.divs[n-1];
+    const realH = Math.round(r.w * base.height / base.width); if(Math.abs(realH - r.h) > 2) div.style.height = realH+"px";
+    const vp = page.getViewport({scale: scale*dpr});
+    const cv = document.createElement("canvas"); cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+    cv.style.width = r.w+"px"; cv.style.height = realH+"px";
+    slot.task = page.render({canvasContext: cv.getContext("2d"), viewport: vp});
+    try{ await slot.task.promise; }catch(e){ return; }
+    if(r.dead || r.rend.get(n)!==slot) return;
+    div.appendChild(cv); div.classList.add("ready");
+    // text layer (seleksi teks + sorotan hasil cari)
+    const tc = await page.getTextContent(); if(r.dead || r.rend.get(n)!==slot) return;
+    const texts = pdfCache[r.id].texts; if(texts[n]===undefined) texts[n] = tc.items.map(i=>i.str).join(" ").replace(/\s+/g," ");
+    const tl = document.createElement("div"); tl.className = "textLayer"; tl.style.setProperty("--scale-factor", scale); tl.style.setProperty("--user-unit", 1);
+    tl.style.setProperty("--total-scale-factor", "calc(var(--scale-factor) * var(--user-unit))");
+    div.appendChild(tl);
+    const layer = new pdfLib.TextLayer({textContentSource: tc, container: tl, viewport: page.getViewport({scale})});
+    await layer.render();
+    if(r.dead || r.rend.get(n)!==slot) return;
+    dkMark(tl); slot.tl = tl;
+    if(r.want===n) dkFocusHit();
+  }catch(err){ if(DK===r && r.rend.get(n)===slot) r.rend.delete(n); }
+}
+function dkMark(tl){ const q = DK && DK.q; tl.querySelectorAll("span").forEach(s=>s.classList.toggle("hl", !!q && s.textContent.toLowerCase().includes(q))); }
+function dkMarkAll(){ DK && DK.rend.forEach(s=>s.tl && dkMark(s.tl)); }
+function dkGo(n, keepWant){
+  if(!DK || !DK.doc) return; n = Math.max(1, Math.min(DK.n, Math.round(n)||1));
+  if(!keepWant) DK.want = 0;
+  const host = dkq("dkView"); host.scrollTo({top: DK.divs[n-1].offsetTop - 6}); dkUpdate();
+}
+function dkZoom(d){ if(!DK) return; DK.zoom = dockSt.zoom = Math.max(.5, Math.min(3, Math.round((DK.zoom+d)*100)/100)); dkSave(); dkLayout(DK.page); }
+/* ---- pencarian di seluruh modul ---- */
+function dkFocusHit(){
+  const r = DK; if(!r || !r.hits || !r.hits.length) return; const h = r.hits[r.hi]; if(!h || r.want!==h.n) return;
+  const s = r.rend.get(h.n); if(!s || !s.tl) return;
+  const sp = s.tl.querySelector("span.hl"); r.want = 0; if(!sp) return;
+  dkEl.querySelectorAll(".textLayer span.now").forEach(x=>x.classList.remove("now")); void sp.offsetWidth; sp.classList.add("now");
+  const host = dkq("dkView"), hr = host.getBoundingClientRect(), sr = sp.getBoundingClientRect();
+  host.scrollTo({top: host.scrollTop + (sr.top - hr.top) - host.clientHeight*.35});
+}
+function dkRes(r, html, show){ r.resHTML = html; r.resShown = show; if(DK===r){ const b = dkq("dkRes"); b.innerHTML = html; b.style.display = show ? "block" : "none"; } }
+function dkCnt(r, txt){ r.cnt = txt; if(DK===r) dkq("dkCnt").textContent = txt; }
+function dkHit(i){
+  const r = DK; if(!r || !r.hits || !r.hits.length) return;
+  r.hi = (i + r.hits.length) % r.hits.length; const h = r.hits[r.hi];
+  dkCnt(r, (r.hi+1)+" / "+r.hits.length);
+  dkq("dkRes").querySelectorAll(".it").forEach(x=>x.classList.toggle("cur", +x.dataset.i===r.hi));
+  r.want = h.n; dkGo(h.n, true);
+  setTimeout(dkFocusHit, 60);
 }
 async function dkSearch(q){
-  q = (q||"").trim(); const box = document.getElementById("dkRes");
-  if(!q){ box.style.display = "none"; return; }
-  if(!DK || !DK.doc) return;
-  const r = DK, cache = pdfCache[r.id].texts, tok = r.sTok = (r.sTok||0)+1;
-  box.style.display = "block"; box.innerHTML = `<div class="it"><span>Mencari…</span></div>`;
-  const ql = q.toLowerCase(), hits = [];
+  q = (q||"").trim(); const r = DK;
+  if(!r || !r.doc) return;
+  r.q = q.toLowerCase(); r.qRaw = q; r.hits = null; dkCnt(r, ""); dkMarkAll();
+  if(!q){ dkRes(r, "", false); return; }
+  const cache = pdfCache[r.id].texts, tok = r.sTok = (r.sTok||0)+1;
+  dkRes(r, `<div class="it"><span>Mencari…</span></div>`, true);
+  const ql = r.q, hits = [];
   for(let n=1;n<=r.n;n++){
     if(r.dead || tok!==r.sTok) return;
     if(cache[n]===undefined){ const pg = await r.doc.getPage(n), tc = await pg.getTextContent(); cache[n] = tc.items.map(i=>i.str).join(" ").replace(/\s+/g," "); }
     const i = cache[n].toLowerCase().indexOf(ql);
     if(i>=0) hits.push({n, s: cache[n].slice(Math.max(0,i-40), i+ql.length+70), i: Math.min(40,i), l: ql.length});
-    if(n%25===0) box.innerHTML = `<div class="it"><span>Mencari… halaman ${n}/${r.n} (${hits.length} ditemukan)</span></div>`;
+    if(n%25===0) dkRes(r, `<div class="it"><span>Mencari… halaman ${n}/${r.n} (${hits.length} ditemukan)</span></div>`, true);
   }
   if(r.dead || tok!==r.sTok) return;
-  box.innerHTML = hits.length ? hits.slice(0,60).map(h=>`<div class="it" data-n="${h.n}"><b>Hal. ${h.n}</b><span>${esc(h.s.slice(0,h.i))}<mark>${esc(h.s.slice(h.i,h.i+h.l))}</mark>${esc(h.s.slice(h.i+h.l))}</span></div>`).join("") : `<div class="it"><span>Tidak ditemukan.</span></div>`;
+  r.hits = hits; r.hi = 0;
+  dkRes(r, hits.length ? hits.slice(0,80).map((h,k)=>`<div class="it" style="--i:${Math.min(k,12)}" data-i="${k}"><b>Hal. ${h.n}</b><span>${esc(h.s.slice(0,h.i))}<mark>${esc(h.s.slice(h.i,h.i+h.l))}</mark>${esc(h.s.slice(h.i+h.l))}</span></div>`).join("") + (hits.length>80?`<div class="it"><span>…dan ${hits.length-80} halaman lain. Pakai ↑ ↓ atau Enter untuk berpindah.</span></div>`:"") : `<div class="it"><span>Tidak ditemukan.</span></div>`, true);
+  dkMarkAll();
+  if(hits.length && DK===r) dkHit(0); else dkCnt(r, hits.length ? "" : "0");
 }
 document.getElementById("dockBtn").onclick = ()=>dockToggle(null);
-setDockW(dockSt.w); if(dockSt.open) dockOpen(dockSt.id); else dockSync();
+dockBuild(); setDockW(dockSt.w);
+if(dockSt.open) dockOpen(dockSt.id); else dockSync();
+/* preload: modul kuis yang sedang dibuka langsung dimuat di latar belakang, modul lain menyusul saat browser nganggur */
+(function(){
+  const idle = f=>("requestIdleCallback" in window) ? requestIdleCallback(f,{timeout:4000}) : setTimeout(f,1500);
+  const first = routeModule() || dockSt.id || MODULES[0].id;
+  getModDoc(first).catch(()=>{});
+  const saver = navigator.connection && navigator.connection.saveData;
+  if(!saver) idle(()=>{ MODULES.map(m=>m.id).filter(i=>i!==first).reduce((p,i)=>p.then(()=>getModDoc(i)).catch(()=>{}), Promise.resolve()); });
+})();
 
 /* ---------- sidebar: sembunyikan / tampilkan (fokus soal + modul 50:50) ---------- */
 const sideSt = Object.assign({collapsed:false, prevW:null}, store.get("sjk-side", {}));
