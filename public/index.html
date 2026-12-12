@@ -79,6 +79,9 @@ a.nav-item{text-decoration:none}
 .crumbs{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .crumbs b{color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis}
 .crumbs .sep{opacity:.5}
+.crumbs .crumb-link{color:var(--muted);text-decoration:none;border-radius:6px;padding:2px 6px;margin:0 -6px;transition:color .2s,background .2s}
+.crumbs .crumb-link:hover{color:var(--blue);background:var(--blue-soft)}
+.crumbs .crumb-link:active{transform:scale(.96)}
 .topbar .sp{flex:1}
 .icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--ink-2);flex:0 0 38px}
 .icon-btn:hover{background:var(--surface-3)}
@@ -231,6 +234,19 @@ select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px
 .key-q .a{background:var(--green-soft);border:1px solid var(--green-line);border-radius:10px;padding:10px 14px;font-size:14px}
 .key-q .a ul,.key-q .a ol{margin:4px 0;padding-left:20px}
 .key-q .ex{font-size:13px;color:var(--muted);margin-top:6px}
+
+/* Kunci Jawaban: gambar soal selalu terbuka; soal berurutan dengan gambar sama berbagi satu gambar yang ikut menempel */
+.key-q .key-fig1{margin:10px 0 6px}
+.key-group{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:22px;align-items:start;border-bottom:1px solid var(--line);margin:6px 0}
+.key-group .key-q:last-child{border-bottom:0}
+.key-side{position:sticky;top:78px;padding-top:18px}
+.key-side .figure{margin:0}
+.key-cap{text-align:center;font-size:12px;color:var(--muted);margin-top:8px;font-weight:600}
+.key-qs{min-width:0}
+html[data-style="glass"] .key-side{top:104px}
+html.dock-open:not(.dock-off) .key-group{grid-template-columns:1fr}
+html.dock-open:not(.dock-off) .key-side{position:static}
+@media (max-width:1000px){.key-group{grid-template-columns:1fr}.key-side{position:static}}
 .key-q details{margin:8px 0}
 .key-q summary{cursor:pointer;color:var(--blue);font-size:13px;font-weight:600}
 .key-q details img{max-width:100%;margin-top:8px;border:1px solid var(--line);border-radius:10px;background:var(--fig)}
@@ -919,16 +935,28 @@ function key(qz){
   let h = `<div class="top"><div><span class="eyebrow">Pembahasan</span><h1>Kunci Jawaban</h1></div></div>
   <div class="card"><div class="tabs">${QZ.map(k=>`<button class="${keyTab===k?"on":""}" onclick="go('key:${k}')">${esc(DATA[k].tab)} (${DATA[k].questions.length})</button>`).join("")}</div>`;
   let lastSec = "";
-  D.questions.forEach((q,i)=>{
-    const sec = sectionOf(keyTab,i);
-    if(sec.name!==lastSec){ h += `<div class="sec-h">Section ${sec.idx} · ${esc(sec.name)}</div>`; lastSec=sec.name; }
-    const img = IMGS[keyTab+(i+1)];
+  /* soal berurutan yang memakai gambar yang sama dikelompokkan: gambar tampil satu kali dan ikut menempel (sticky) saat soal-soalnya digulir */
+  const imgOf = i=>IMGS[keyTab+(i+1)] || "";
+  const qHtml = (q,i,showImg)=>{
     let opts = "";
     if(q.type==="single"||q.type==="multi") opts = `<div class="muted" style="font-size:13px;margin-bottom:8px">${q.options.map((o,k)=>`${L[k]}. ${esc(o)}`).join("<br>")}</div>`;
-    h += `<div class="key-q"><div class="row"><b>${i+1}.</b><span class="badge">${TYPE[q.type]}</span></div>
-      ${img?`<details><summary>Lihat gambar soal</summary><img src="${img}" alt="" onclick="zoom(this.src)"></details>`:""}
+    const img = imgOf(i);
+    return `<div class="key-q"><div class="row"><b>${i+1}.</b><span class="badge">${TYPE[q.type]}</span></div>
+      ${showImg&&img?`<div class="figure key-fig1"><img src="${img}" alt="Gambar soal ${i+1}" onclick="zoom(this.src)"></div>`:""}
       <div class="q">${esc(q.prompt)}</div>${opts}<div class="a">${keyText(q)}</div>${q.explain?`<div class="ex">${esc(q.explain)}</div>`:""}</div>`;
-  });
+  };
+  for(let i=0;i<D.questions.length;){
+    const sec = sectionOf(keyTab,i);
+    if(sec.name!==lastSec){ h += `<div class="sec-h">Section ${sec.idx} · ${esc(sec.name)}</div>`; lastSec=sec.name; }
+    const img = imgOf(i); let j = i+1;
+    if(img) while(j<D.questions.length && imgOf(j)===img && sectionOf(keyTab,j).name===sec.name) j++;
+    if(img && j-i>1){
+      h += `<div class="key-group"><div class="key-side"><div class="figure"><img src="${img}" alt="Gambar soal ${i+1}–${j}" onclick="zoom(this.src)"></div><div class="key-cap">Gambar yang sama untuk soal ${i+1}–${j}</div></div><div class="key-qs">`;
+      for(let k=i;k<j;k++) h += qHtml(D.questions[k], k, false);
+      h += `</div></div>`;
+    } else h += qHtml(D.questions[i], i, true);
+    i = j;
+  }
   view.innerHTML = h + `</div>`;
   animClass("key:"+keyTab, null);
 }
@@ -1087,17 +1115,21 @@ function route(r){
   else home();
   if(typeof dockAuto==="function") dockAuto((p==="quiz"||p==="result") && DATA[a] ? a : null);
   const T = DATA[a] ? DATA[a].title : "";
-  if(p==="quiz" && DATA[a]) setCrumbs(["Kuis Latihan", T]);
-  else if(p==="result" && DATA[a]) setCrumbs(["Kuis Latihan", T, "Hasil"]);
-  else if(p==="key") setCrumbs(["Belajar", "Kunci Jawaban"]);
-  else if(p==="modul"){ const m = MODULES.find(x=>x.id===a); setCrumbs(m ? ["Belajar", "Modul", m.title] : ["Belajar", "Modul"]); }
+  if(p==="quiz" && DATA[a]) setCrumbs([["Beranda","home"], ["Kuis Latihan","home"], T]);
+  else if(p==="result" && DATA[a]) setCrumbs([["Beranda","home"], ["Kuis Latihan","home"], [T,"quiz:"+a], "Hasil"]);
+  else if(p==="key") setCrumbs([["Beranda","home"], "Belajar", "Kunci Jawaban"]);
+  else if(p==="modul"){ const m = MODULES.find(x=>x.id===a); setCrumbs(m ? [["Beranda","home"], ["Modul","modul"], m.title] : [["Beranda","home"], "Modul"]); }
   else setCrumbs(["Let Me See: Sisop", "Beranda"]);
 }
 document.getElementById("navQuiz").innerHTML = QZ.map(k=>`<button class="nav-item" data-go="quiz:${k}"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span>${esc(DATA[k].nav)}</span><span class="cnt">${DATA[k].questions.length}</span></button>`).join("");
 document.querySelectorAll(".nav-item[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
 document.getElementById("resetAll").onclick=()=>{ if(confirm("Hapus semua progres latihan dan posisi baca modul di browser ini?\n(Progres orang lain tidak terpengaruh, karena disimpan di perangkat masing-masing.)")){ S={}; save(); for(const k in modStore) delete modStore[k]; modSave(); lastView=""; go("home"); } };
 function toggleSide(){ document.getElementById("side").classList.toggle("open"); }
-function setCrumbs(parts){ document.getElementById("crumbs").innerHTML = parts.map((p,i)=> i===parts.length-1 ? `<b>${esc(p)}</b>` : `<span>${esc(p)}</span><span class="sep">/</span>`).join(""); document.title = parts[parts.length-1] + " · Let Me See: Sisop"; }
+function setCrumbs(parts){
+  /* parts: "Teks" (tanpa tautan) atau ["Teks","rute"] (bisa diklik). Bagian terakhir = halaman sekarang. */
+  const lab = p=>Array.isArray(p) ? p[0] : p;
+  document.getElementById("crumbs").innerHTML = parts.map((p,i)=> i===parts.length-1 ? `<b>${esc(lab(p))}</b>` : (Array.isArray(p) ? `<a class="crumb-link" href="#${p[1]}" onclick="event.preventDefault();go('${p[1]}')" title="Ke ${esc(p[0])}">${esc(p[0])}</a>` : `<span>${esc(p)}</span>`) + `<span class="sep">/</span>`).join("");
+  document.title = parts[parts.length-1] + " · Let Me See: Sisop"; }
 /* ---------- THEME ---------- */
 function curTheme(){ return document.documentElement.getAttribute("data-theme")==="dark" ? "dark" : "light"; }
 function setTheme(th){ document.documentElement.setAttribute("data-theme", th); try{ localStorage.setItem("sjk-theme", th); }catch(e){} syncThemeUi(); }
