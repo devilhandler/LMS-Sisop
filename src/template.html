@@ -1110,7 +1110,8 @@ syncThemeUi();
 /* ---------- MODUL DI SAMPING (dock): baca modul sambil mengerjakan soal ----------
    Modul tampil sebagai satu gulungan panjang (scroll kontinu), halaman dirender malas.
    Setiap halaman punya text layer, jadi teks bisa diseleksi dan disorot hasil pencarian.
-   Ctrl+F saat kursor di atas panel modul = cari di seluruh modul; di luar panel = pencarian bawaan browser.
+   Ctrl+F = pencarian bawaan browser (text layer semua halaman dibangun di latar belakang, jadi seluruh modul bisa dicari).
+   Ctrl+Shift+F saat kursor di panel modul = kolom cari modul sendiri (daftar hasil + lompat).
    Scroll roda/keyboard mengikuti posisi kursor: di panel modul -> modul, di area kuis -> kuis. */
 const dockSt = Object.assign({open:false, w:480, id:null, zoom:1, auto:true}, store.get("sjk-dock", {}));
 let DK = null, dkEl = null, dkHover = false, dkRaf = 0, dkSaveT = 0, lastAutoQz = null;
@@ -1123,7 +1124,7 @@ function dockBuild(){
   dkEl.innerHTML = `<div class="dk-grip" id="dkGrip" title="Geser untuk mengubah lebar (klik dua kali = 50:50)"></div>
   <div class="dk-h"><select id="dkSel" aria-label="Pilih modul">${MODULES.map(m=>`<option value="${m.id}">${esc(m.title)}</option>`).join("")}</select><span class="dk-split" role="group" aria-label="Pembagian layar"><button class="btn" data-p="30" title="Modul 30% layar">30</button><button class="btn" data-p="50" title="Bagi 50 : 50">50</button><button class="btn" data-p="70" title="Modul 70% layar">70</button></span><button class="btn" id="dkFull" title="Buka di halaman penuh">↗</button><button class="btn" id="dkClose" title="Tutup panel">✕</button></div>
   <div class="dk-bar"><button class="btn" id="dkPrev" title="Halaman sebelumnya">←</button><input type="number" id="dkNum" min="1" value="1"><span class="pg" id="dkTot">/ 1</span><button class="btn" id="dkNext" title="Halaman berikutnya">→</button><input type="range" id="dkRange" min="1" max="1" value="1"><button class="btn" id="dkZm" title="Perkecil">−</button><span class="pg" id="dkZv">100%</span><button class="btn" id="dkZp" title="Perbesar">+</button></div>
-  <div class="dk-bar dk-sbar"><input class="dk-q" id="dkQ" placeholder="Cari di modul… (Ctrl+F)"><button class="btn" id="dkHp" title="Hasil sebelumnya (Shift+Enter)">↑</button><button class="btn" id="dkHn" title="Hasil berikutnya (Enter)">↓</button><span class="pg" id="dkCnt"></span></div>
+  <div class="dk-bar dk-sbar"><input class="dk-q" id="dkQ" placeholder="Cari di seluruh modul… (Ctrl+Shift+F)"><button class="btn" id="dkHp" title="Hasil sebelumnya (Shift+Enter)">↑</button><button class="btn" id="dkHn" title="Hasil berikutnya (Enter)">↓</button><span class="pg" id="dkCnt"></span></div>
   <div class="dk-res" id="dkRes"></div>
   <div class="dk-view" id="dkView" tabindex="-1"><div class="ld" id="dkLd"><i class="spin"></i><br>Memuat modul…</div></div>`;
   document.body.appendChild(dkEl);
@@ -1154,7 +1155,7 @@ function dockBuild(){
 window.addEventListener("keydown", e=>{
   if(!dockSt.open || !DK || !dkEl || document.documentElement.classList.contains("dock-off")) return;
   const over = dkHover, tag = (e.target.tagName||"");
-  if((e.ctrlKey||e.metaKey) && !e.altKey && e.key.toLowerCase()==="f" && over){ e.preventDefault(); const q = dkq("dkQ"); q.focus(); q.select(); return; }
+  if((e.ctrlKey||e.metaKey) && e.shiftKey && !e.altKey && e.key.toLowerCase()==="f" && over){ e.preventDefault(); const q = dkq("dkQ"); q.focus(); q.select(); return; }   // Ctrl+F biasa = pencarian bawaan browser
   if(/INPUT|TEXTAREA|SELECT|BUTTON/.test(tag) || e.ctrlKey || e.metaKey || e.altKey) return;
   const keys = {ArrowDown:1, ArrowUp:-1, PageDown:2, PageUp:-2, " ":2, Home:3, End:4};
   if(!(e.key in keys)) return;
@@ -1237,7 +1238,7 @@ function dkLayout(goPage){
   host.appendChild(box); dkq("dkLd").hidden = true;
   dkq("dkZv").textContent = Math.round(r.zoom*100)+"%";
   host.scrollTop = r.divs[Math.max(0,Math.min(r.n,goPage||1)-1)].offsetTop - 6;
-  dkUpdate();
+  dkUpdate(); dkBuildText(r);
 }
 function dkRelayout(){ if(DK && DK.doc && dockSt.open) dkLayout(DK.page); }
 function dkSched(){ if(dkRaf) return; dkRaf = requestAnimationFrame(()=>{ dkRaf = 0; dkUpdate(); }); }
@@ -1254,7 +1255,7 @@ function dkUpdate(){
   dkq("dkNum").value = r.page; dkq("dkRange").value = r.page; dkq("dkPrev").disabled = r.page<=1; dkq("dkNext").disabled = r.page>=r.n;
   for(let n=first;n<=last;n++) dkRender(n);
   // buang halaman yang jauh (hemat memori)
-  r.rend.forEach((s,n)=>{ if(n < first-5 || n > last+5){ try{ s.task && s.task.cancel(); }catch(e){} const d = r.divs[n-1]; if(d) d.innerHTML = ""; r.rend.delete(n); } });
+  r.rend.forEach((s,n)=>{ if(n < first-5 || n > last+5){ try{ s.task && s.task.cancel(); }catch(e){} const d = r.divs[n-1]; if(d){ const cv = d.querySelector("canvas"); cv && cv.remove(); d.classList.remove("ready"); } r.rend.delete(n); } });
 }
 async function dkRender(n){
   const r = DK; if(!r || r.rend.has(n)) return;
@@ -1271,21 +1272,49 @@ async function dkRender(n){
     try{ await slot.task.promise; }catch(e){ return; }
     if(r.dead || r.rend.get(n)!==slot) return;
     div.appendChild(cv); div.classList.add("ready");
-    // text layer (seleksi teks + sorotan hasil cari)
-    const tc = await page.getTextContent(); if(r.dead || r.rend.get(n)!==slot) return;
+    const tlx = await dkAddText(r, n, page, slot);
+    if(r.dead || r.rend.get(n)!==slot) return;
+    if(tlx && r.q) dkMark(tlx);
+    if(r.want===n) dkFocusHit();
+  }catch(err){ if(DK===r && r.rend.get(n)===slot) r.rend.delete(n); }
+}
+/* text layer satu halaman (seleksi teks, pencarian bawaan browser, sorotan hasil cari); tidak dibuang saat kanvas dibuang */
+async function dkAddText(r, n, page, slot){
+  const div = r.divs[n-1]; if(!div || div._tl) return div && div.querySelector(".textLayer");
+  div._tl = true;
+  try{
+    page = page || await r.doc.getPage(n); if(r.dead || r.divs[n-1]!==div) return;
+    const base = page.getViewport({scale:1}), scale = r.w / base.width;
+    const tc = await page.getTextContent(); if(r.dead || r.divs[n-1]!==div) return;
     const texts = pdfCache[r.id].texts; if(texts[n]===undefined) texts[n] = tc.items.map(i=>i.str).join(" ").replace(/\s+/g," ");
     const tl = document.createElement("div"); tl.className = "textLayer"; tl.style.setProperty("--scale-factor", scale); tl.style.setProperty("--user-unit", 1);
     tl.style.setProperty("--total-scale-factor", "calc(var(--scale-factor) * var(--user-unit))");
     div.appendChild(tl);
-    const layer = new pdfLib.TextLayer({textContentSource: tc, container: tl, viewport: page.getViewport({scale})});
-    await layer.render();
-    if(r.dead || r.rend.get(n)!==slot) return;
-    dkMark(tl); slot.tl = tl;
-    if(r.want===n) dkFocusHit();
-  }catch(err){ if(DK===r && r.rend.get(n)===slot) r.rend.delete(n); }
+    await new pdfLib.TextLayer({textContentSource: tc, container: tl, viewport: page.getViewport({scale})}).render();
+    if(r.q) dkMark(tl);
+    if(slot) slot.tl = tl;
+    return tl;
+  }catch(e){ div._tl = false; }
+}
+/* bangun text layer semua halaman pelan-pelan saat browser nganggur, mulai dari halaman terdekat */
+function dkBuildText(r){
+  const box = r.box, idle = f=>("requestIdleCallback" in window) ? requestIdleCallback(f,{timeout:600}) : setTimeout(f,40);
+  const order = []; for(let d=0; d<r.n; d++){ if(r.page+d<=r.n) order.push(r.page+d); if(d && r.page-d>=1) order.push(r.page-d); }
+  let i = 0;
+  const step = async dl=>{
+    if(r.dead || r.box!==box) return;
+    if(!dockSt.open){ setTimeout(()=>idle(step), 800); return; }
+    let t0 = performance.now();
+    while(i<order.length && (performance.now()-t0 < 18 || (dl && dl.timeRemaining && dl.timeRemaining()>8))){
+      const n = order[i++]; await dkAddText(r, n); if(r.dead || r.box!==box) return;
+      if(performance.now()-t0 > 30) break;
+    }
+    if(i<order.length) idle(step);
+  };
+  idle(step);
 }
 function dkMark(tl){ const q = DK && DK.q; tl.querySelectorAll("span").forEach(s=>s.classList.toggle("hl", !!q && s.textContent.toLowerCase().includes(q))); }
-function dkMarkAll(){ DK && DK.rend.forEach(s=>s.tl && dkMark(s.tl)); }
+function dkMarkAll(){ if(!DK) return; DK.rend.forEach((s,n)=>{ const tl = DK.divs[n-1] && DK.divs[n-1].querySelector(".textLayer"); tl && dkMark(tl); }); }
 function dkGo(n, keepWant){
   if(!DK || !DK.doc) return; n = Math.max(1, Math.min(DK.n, Math.round(n)||1));
   if(!keepWant) DK.want = 0;
@@ -1295,8 +1324,8 @@ function dkZoom(d){ if(!DK) return; DK.zoom = dockSt.zoom = Math.max(.5, Math.mi
 /* ---- pencarian di seluruh modul ---- */
 function dkFocusHit(){
   const r = DK; if(!r || !r.hits || !r.hits.length) return; const h = r.hits[r.hi]; if(!h || r.want!==h.n) return;
-  const s = r.rend.get(h.n); if(!s || !s.tl) return;
-  const sp = s.tl.querySelector("span.hl"); r.want = 0; if(!sp) return;
+  const tl = r.divs[h.n-1] && r.divs[h.n-1].querySelector(".textLayer"); if(!tl) return;
+  const sp = tl.querySelector("span.hl"); r.want = 0; if(!sp) return;
   dkEl.querySelectorAll(".textLayer span.now").forEach(x=>x.classList.remove("now")); void sp.offsetWidth; sp.classList.add("now");
   const host = dkq("dkView"), hr = host.getBoundingClientRect(), sr = sp.getBoundingClientRect();
   host.scrollTo({top: host.scrollTop + (sr.top - hr.top) - host.clientHeight*.35});
