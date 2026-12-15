@@ -62,10 +62,10 @@ D = {
 MODULES = [
     dict(id="ch1", title="Chapter 1 · Computer Networks and the Internet",
          desc="Slide Kurose & Ross (v9.0): Internet, network edge, access networks, network core, delay/loss/throughput, protocol layers, security.",
-         file="modul/Chapter_1_v9.0.pdf", drive="1X8uxewVhqTGVMAESpzs9sEt96ow84O9R", pages=302, quizzes=[["net1", "Kuis Part 1"], ["net2", "Kuis Part 2"]]),
+         file="modul/Chapter_1_v9.0.pdf", drive="1X8uxewVhqTGVMAESpzs9sEt96ow84O9R", pages=89, quizzes=[["net1", "Kuis Part 1"], ["net2", "Kuis Part 2"]]),
     dict(id="ch2", title="Chapter 2 · Application Layer",
          desc="Slide Kurose & Ross (v9.0): Web & HTTP, email, DNS, P2P, video streaming & CDN, socket programming. Kuis Part 1 menyusul.",
-         file="modul/Chapter_2_v9.0.pdf", drive="1-l_pT041SehB82PJ1C61pOOtfgHe6P2m", pages=476, quizzes=[["app2", "Kuis Part 2"]]),
+         file="modul/Chapter_2_v9.0.pdf", drive="1-l_pT041SehB82PJ1C61pOOtfgHe6P2m", pages=118, quizzes=[["app2", "Kuis Part 2"]]),
     dict(id="ch3", title="Chapter 3 · Transport Layer",
          desc="Slide Kurose & Ross (v9.0): multiplexing, UDP, reliable data transfer, TCP, congestion control, QUIC.",
          file="modul/Chapter_3_v9.0.pdf", drive="", pages=152, quizzes=[["eas3", "Prediksi EAS Bab 3"]]),
