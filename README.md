@@ -80,3 +80,7 @@ vercel --prod # production
 Progres disimpan di `localStorage` browser masing-masing pengunjung (kunci `sjk-state`, `sjk-mod`, `sjk-theme`).
 Tidak ada server/database, jadi tombol "Reset progres saya" hanya menghapus data di browser orang yang menekannya.
 Kalau isi soal sebuah kuis diubah (soal ditambah/diubah), progres lama kuis itu otomatis direset agar tidak tercampur.
+
+## Mode fokus & gambar soal EAS
+- **Mode fokus** (tombol di atas soal atau tekan `F`): layar penuh tanpa sidebar/topbar. `←/→` pindah soal, `A–D`/`1–8` memilih opsi, `Esc` keluar. Tombol modul, tema, dan grid soal ada di bar atas.
+- **Gambar soal EAS**: soal EAS Bab 1 & 2 yang membutuhkan gambar memakai halaman slide dari PDF modul (kunci `eas1<n>` / `eas2<n>` di `src/imgs.json`). Bab 3 belum bergambar karena PDF Chapter 3 belum ada.

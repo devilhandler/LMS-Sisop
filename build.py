@@ -47,6 +47,7 @@ D = {
     "eas3": dict(title="Prediksi EAS · Bab 3: Transport Layer",
                  subtitle="Mux/demux & UDP, rdt, Go-Back-N & Selective Repeat, TCP (seq/ACK, RTT, flow control, handshake), congestion control, QUIC",
                  nav="EAS Bab 3", navSub="Chapter 3", tab="EAS Bab 3", group="eas",
+                 module="ch3",
                  sections=[[k, v] for k, v in EAS3_SECTIONS.items()], questions=EAS3),
     "eas": dict(title="Prediksi EAS · Campuran Bab 1 & 2",
                 subtitle="Latihan campuran dari modul Chapter 1 & 2: hitungan delay/throughput, HTTP & caching, e-mail, DNS, CDN, socket, plus uraian",
@@ -65,6 +66,9 @@ MODULES = [
     dict(id="ch2", title="Chapter 2 · Application Layer",
          desc="Slide Kurose & Ross (v9.0): Web & HTTP, email, DNS, P2P, video streaming & CDN, socket programming. Kuis Part 1 menyusul.",
          file="modul/Chapter_2_v9.0.pdf", drive="1-l_pT041SehB82PJ1C61pOOtfgHe6P2m", pages=476, quizzes=[["app2", "Kuis Part 2"]]),
+    dict(id="ch3", title="Chapter 3 · Transport Layer",
+         desc="Slide Kurose & Ross (v9.0): multiplexing, UDP, reliable data transfer, TCP, congestion control, QUIC.",
+         file="modul/Chapter_3_v9.0.pdf", drive="", pages=152, quizzes=[["eas3", "Prediksi EAS Bab 3"]]),
 ]
 
 imgs = json.loads((ROOT / "src/imgs.json").read_text())
