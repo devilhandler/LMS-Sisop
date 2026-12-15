@@ -373,7 +373,11 @@ input.txt.bad{border-color:var(--red);background:var(--red-soft)}
 input.txt,textarea,select{transition:border-color .2s,box-shadow .2s,background .2s}
 .match-row{transition:border-color .2s,background .2s,transform .2s}
 .match-row:hover{transform:translateY(-1px)}
-select.filled{border-color:#9cc9f5;background:#f6fbff}
+select.filled{border-color:var(--blue);background:var(--accent-soft);color:var(--ink)}
+select option{background:var(--surface);color:var(--ink)}
+select option:checked{background:var(--accent-soft)}
+select:disabled{opacity:1;color:var(--ink);-webkit-text-fill-color:var(--ink)}
+.match-row .l,.match-row .arr{user-select:none;-webkit-user-select:none}
 .ord li{transition:border-color .2s,background .2s,box-shadow .2s,transform .2s}
 .ord li:hover{box-shadow:0 4px 14px rgba(16,24,40,.07)}
 .ord li.moved{animation:flash .7s ease}
