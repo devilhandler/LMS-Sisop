@@ -249,7 +249,7 @@ html.dock-open:not(.dock-off) .key-side{position:static}
 .key-q details{margin:8px 0}
 .key-q summary{cursor:pointer;color:var(--blue);font-size:13px;font-weight:600}
 .key-q details img{max-width:100%;margin-top:8px;border:1px solid var(--line);border-radius:10px;background:var(--fig)}
-.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:6px;overflow-x:auto;scrollbar-width:thin}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:6px;flex-wrap:wrap}
 .tabs button{border:0;background:none;padding:10px 14px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap}
 .tabs button.on{color:var(--blue);border-bottom-color:var(--blue)}
 .sec-h{font-size:12.5px;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);border-radius:8px;padding:6px 12px;margin:18px 0 4px;display:inline-block}
@@ -554,6 +554,8 @@ html.no-anim *,html.no-anim *::before,html.no-anim *::after{animation:none!impor
     <button class="nav-item" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Beranda</button>
     <h6>Kuis Latihan</h6>
     <div id="navQuiz"></div>
+    <h6>Prediksi EAS</h6>
+    <div id="navEas"></div>
     <h6>Belajar</h6>
     <button class="nav-item" data-go="modul"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16M8 7h8M8 11h6"/></svg>Modul<span class="cnt" id="modCnt"></span></button>
     <button class="nav-item" data-go="key"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Kunci Jawaban</button>
@@ -602,6 +604,8 @@ const DATA = __DATA__;
 const IMGS = __IMGS__;
 const MODULES = __MODULES__;
 const QZ = Object.keys(DATA);
+const QZ_L = QZ.filter(k=>DATA[k].group!=="eas"), QZ_E = QZ.filter(k=>DATA[k].group==="eas");
+const qCount = ks => ks.reduce((a,k)=>a+DATA[k].questions.length,0);
 const L = "ABCDEFGH";
 const store = {
   get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
@@ -690,8 +694,10 @@ function home(){
       <div class="stat"><b>${done}/${QZ.length}</b><span>Kuis selesai</span></div>
       ${avg!==null?`<div class="stat"><b>${avg}%</b><span>Rata-rata skor</span></div>`:""}
     </div></section>
-  <div class="sec-head"><h3>Kuis Latihan</h3><span>${QZ.length} kuis · ${totalQ} soal</span></div>
-  <div class="home-grid">${QZ.map(quizCard).join("")}</div>
+  <div class="sec-head"><h3>Kuis Latihan</h3><span>${QZ_L.length} kuis · ${qCount(QZ_L)} soal</span></div>
+  <div class="home-grid">${QZ_L.map(quizCard).join("")}</div>
+  <div class="sec-head"><h3>Prediksi EAS</h3><span>${QZ_E.length} paket · ${qCount(QZ_E)} soal</span></div>
+  <div class="home-grid">${QZ_E.map(quizCard).join("")}</div>
   <div class="sec-head"><h3>Modul</h3><span>${MODULES.length} modul</span></div>
   <div class="home-grid">` + MODULES.map(m=>`<div class="card quiz-card"><div class="hd"><div class="ic v">${ICON.book}</div><div class="status mod"><i></i>${m.pages} slide · PDF</div></div><h3>${esc(m.title)}</h3><div class="muted grow" style="font-size:13.5px">${esc(m.desc)}</div>
       <div class="row" style="margin-top:14px"><button class="btn primary" onclick="go('modul:${m.id}')">${curViewer()==="local"&&modState(m.id).page>1?"Lanjut baca (hal. "+modState(m.id).page+")":"Baca Modul"}</button>${(m.quizzes||[]).map(q=>`<button class="btn" onclick="go('quiz:${q[0]}')">${q[1]}</button>`).join("")}</div></div>`).join("") + `</div>
@@ -766,7 +772,7 @@ function quiz(qz){
   }
   const n = D.questions.length;
   const canCheck = s.instant && !checked && !s.done;
-  view.innerHTML = `<div class="top"><div><span class="eyebrow">Kuis Latihan · ${D.questions.length} soal</span><h1>${esc(D.title)}</h1></div><div class="row">${D.module?`<button class="btn dock-trigger" id="dockTrig" onclick="dockToggle(routeModule())" aria-pressed="${dockSt.open}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M14.5 4v16"/></svg><span>${dockSt.open?"Sembunyikan modul":"Tampilkan modul"}</span></button>`:""}</div></div>
+  view.innerHTML = `<div class="top"><div><span class="eyebrow">${D.group==="eas"?"Prediksi EAS":"Kuis Latihan"} · ${D.questions.length} soal</span><h1>${esc(D.title)}</h1></div><div class="row">${D.module?`<button class="btn dock-trigger" id="dockTrig" onclick="dockToggle(routeModule())" aria-pressed="${dockSt.open}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M14.5 4v16"/></svg><span>${dockSt.open?"Sembunyikan modul":"Tampilkan modul"}</span></button>`:""}</div></div>
   <div class="quiz"><div>
    <div class="card">
     <div class="qhead"><div><div class="crumb">Section ${sec.idx} of ${sec.total} · ${esc(sec.name)}</div>
@@ -1079,13 +1085,15 @@ function route(r){
   else home();
   if(typeof dockAuto==="function") dockAuto((p==="quiz"||p==="result") && DATA[a] ? a : null);
   const T = DATA[a] ? DATA[a].title : "";
-  if(p==="quiz" && DATA[a]) setCrumbs([["Beranda","home"], ["Kuis Latihan","home"], T]);
-  else if(p==="result" && DATA[a]) setCrumbs([["Beranda","home"], ["Kuis Latihan","home"], [T,"quiz:"+a], "Hasil"]);
+  if(p==="quiz" && DATA[a]) setCrumbs([["Beranda","home"], [DATA[a].group==="eas"?"Prediksi EAS":"Kuis Latihan","home"], T]);
+  else if(p==="result" && DATA[a]) setCrumbs([["Beranda","home"], [DATA[a].group==="eas"?"Prediksi EAS":"Kuis Latihan","home"], [T,"quiz:"+a], "Hasil"]);
   else if(p==="key") setCrumbs([["Beranda","home"], "Belajar", "Kunci Jawaban"]);
   else if(p==="modul"){ const m = MODULES.find(x=>x.id===a); setCrumbs(m ? [["Beranda","home"], ["Modul","modul"], m.title] : [["Beranda","home"], "Modul"]); }
   else setCrumbs(["Let Me See: Sisop", "Beranda"]);
 }
-document.getElementById("navQuiz").innerHTML = QZ.map(k=>`<button class="nav-item" data-go="quiz:${k}"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span>${esc(DATA[k].nav)}</span><span class="cnt">${DATA[k].questions.length}</span></button>`).join("");
+const navBtn = (k, ic) => `<button class="nav-item" data-go="quiz:${k}">${ic}<span>${esc(DATA[k].nav)}</span><span class="cnt">${DATA[k].questions.length}</span></button>`;
+document.getElementById("navQuiz").innerHTML = QZ.filter(k=>DATA[k].group!=="eas").map(k=>navBtn(k,`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>`)).join("");
+document.getElementById("navEas").innerHTML = QZ.filter(k=>DATA[k].group==="eas").map(k=>navBtn(k,`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v4.5L5.2 17a2 2 0 0 0 1.8 3h10a2 2 0 0 0 1.8-3L14 7.5V3"/><path d="M7.5 14h9"/></svg>`)).join("");
 document.querySelectorAll(".nav-item[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
 document.getElementById("resetAll").onclick=()=>{ if(confirm("Hapus semua progres latihan dan posisi baca modul di browser ini?\n(Progres orang lain tidak terpengaruh, karena disimpan di perangkat masing-masing.)")){ S={}; save(); for(const k in modStore) delete modStore[k]; modSave(); lastView=""; go("home"); } };
 function toggleSide(){ document.getElementById("side").classList.toggle("open"); }

@@ -22,7 +22,12 @@ vercel.json                <- config Vercel (serve folder public/)
 ## Isi
 - Computer Networking Introduction (Part 1): 18 soal
 - Computer Networking Introduction (Part 2): 28 soal
-- Prediksi EAS: 40 soal campuran dari modul Chapter 1 & 2 (hitungan delay/throughput, HTTP & web caching, e-mail, DNS, CDN, socket, uraian). Panel modul otomatis berpindah ke Chapter 2 mulai soal 16.
+- Prediksi EAS (grup tersendiri di sidebar & beranda, total 217 soal):
+  - EAS Bab 1 (48 soal): Computer Networks and the Internet.
+  - EAS Bab 2 (68 soal): Application Layer.
+  - EAS Bab 3 (61 soal): Transport Layer (mengikuti slide Chapter 3 Kurose & Ross; modul PDF-nya belum ada).
+  - EAS Campuran (40 soal): campuran Chapter 1 & 2; panel modul pindah ke Chapter 2 mulai soal 16.
+  - Soal per bab ada di `src/eas_bank.py`. Tandai kuis dengan `group="eas"` di `build.py` agar masuk grup Prediksi EAS.
 - Application Layer (Part 2): 26 soal (DNS, video streaming & CDN, P2P, socket programming); modul Chapter 2 (476 slide). Part 1 menyusul.
 - [E13] Transport Layer: 47 soal
 - Transport Layer: TCP: 60 soal

@@ -5,6 +5,7 @@ import json, sys, pathlib
 ROOT = pathlib.Path(__file__).parent
 sys.path.insert(0, str(ROOT / "src"))
 from data import *  # noqa
+from eas_bank import *  # noqa
 
 # Urutan di sini = urutan di menu / beranda. Tambah kuis baru: bikin list soal di src/data.py,
 # tambahkan entri di D (id kuis = awalan kunci gambar di imgs.json, mis. "net1" -> net11, net12, ...).
@@ -32,9 +33,24 @@ D = {
                 subtitle="TCP, Flow Control, Connection Management, Congestion Control, QUIC",
                 nav="Kuis TCP", navSub="TCP & Congestion", tab="Kuis TCP",
                 sections=[[k, v] for k, v in TCP_SECTIONS.items()], questions=TCP),
-    "eas": dict(title="Prediksi EAS · Computer Networks & Application Layer",
+    # ---- Prediksi EAS (group="eas" -> tampil di grup sendiri di sidebar & beranda)
+    "eas1": dict(title="Prediksi EAS · Bab 1: Computer Networks and the Internet",
+                 subtitle="Network edge & access, physical media, switching, struktur Internet, delay/loss/throughput, layering, security, sejarah",
+                 nav="EAS Bab 1", navSub="Chapter 1", tab="EAS Bab 1", group="eas",
+                 module="ch1",
+                 sections=[[k, v] for k, v in EAS1_SECTIONS.items()], questions=EAS1),
+    "eas2": dict(title="Prediksi EAS · Bab 2: Application Layer",
+                 subtitle="Prinsip aplikasi, HTTP & cookies & caching, HTTP/2–3 & QUIC, e-mail, DNS, video streaming & CDN, socket",
+                 nav="EAS Bab 2", navSub="Chapter 2", tab="EAS Bab 2", group="eas",
+                 module="ch2",
+                 sections=[[k, v] for k, v in EAS2_SECTIONS.items()], questions=EAS2),
+    "eas3": dict(title="Prediksi EAS · Bab 3: Transport Layer",
+                 subtitle="Mux/demux & UDP, rdt, Go-Back-N & Selective Repeat, TCP (seq/ACK, RTT, flow control, handshake), congestion control, QUIC",
+                 nav="EAS Bab 3", navSub="Chapter 3", tab="EAS Bab 3", group="eas",
+                 sections=[[k, v] for k, v in EAS3_SECTIONS.items()], questions=EAS3),
+    "eas": dict(title="Prediksi EAS · Campuran Bab 1 & 2",
                 subtitle="Latihan campuran dari modul Chapter 1 & 2: hitungan delay/throughput, HTTP & caching, e-mail, DNS, CDN, socket, plus uraian",
-                nav="Prediksi EAS", navSub="Chapter 1 & 2", tab="Prediksi EAS",
+                nav="EAS Campuran", navSub="Chapter 1 & 2", tab="EAS Campuran", group="eas",
                 module="ch1", modmap=[[1, "ch1"], [16, "ch2"]],
                 sections=[[k, v] for k, v in EAS_SECTIONS.items()], questions=EAS),
 }
